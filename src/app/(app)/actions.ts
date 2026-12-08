@@ -1,0 +1,272 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/supabase/server";
+import { GRADE_SPANS, SKOLVERKET_SUBJECTS, COLOR_KEYS, type GradeSpan } from "@/lib/constants";
+import type { Json } from "@/lib/database.types";
+import { safeHtml } from "@/lib/skolverket";
+
+export type FormState = { error?: string; ok?: boolean } | undefined;
+
+function str(fd: FormData, key: string) {
+  const v = fd.get(key);
+  if (typeof v !== "string") return null;
+  const t = v.trim();
+  return t.length ? t : null;
+}
+function int(fd: FormData, key: string) {
+  const v = str(fd, key);
+  if (v === null) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.round(n) : null;
+}
+function parseArray(fd: FormData, key: string): unknown[] {
+  const v = str(fd, key);
+  if (!v) return [];
+  try {
+    const parsed = JSON.parse(v);
+    return Array.isArray(parsed) ? parsed.slice(0, 200) : [];
+  } catch {
+    return [];
+  }
+}
+/** Validerar kopplat centralt innehåll: [{ section, text }]. */
+function contentRefs(fd: FormData): Json {
+  return parseArray(fd, "central_content")
+    .filter((x): x is { section: string; text: string } => {
+      const o = x as Record<string, unknown>;
+      return typeof o?.section === "string" && typeof o?.text === "string";
+    })
+    .map((x) => ({ section: x.section.slice(0, 300), text: x.text.slice(0, 2000) }));
+}
+/** Validerar kopplade betygskriterier och tvättar HTML:en. */
+function criteriaRefs(fd: FormData): Json {
+  return parseArray(fd, "grading_criteria")
+    .filter((x) => typeof (x as Record<string, unknown>)?.year === "string")
+    .map((x) => {
+      const o = x as Record<string, unknown>;
+      const out: { [k: string]: Json } = { year: String(o.year).slice(0, 10), index: Number(o.index) || 0 };
+      for (const k of ["E", "C", "A"]) if (typeof o[k] === "string") out[k] = safeHtml((o[k] as string).slice(0, 4000));
+      return out;
+    });
+}
+function dbError(message: string) {
+  if (message.includes("dates_valid")) return "Slutdatum kan inte vara före startdatum.";
+  if (message.includes("duplicate key")) return "Det finns redan ett sådant ämne.";
+  if (message.includes("row-level security")) return "Du har inte behörighet att spara det här.";
+  return "Kunde inte spara. Försök igen.";
+}
+
+// ---------- Profil & ämnen ----------
+
+export async function completeOnboarding(_prev: FormState, fd: FormData): Promise<FormState> {
+  const { supabase, user } = await requireUser();
+  const fullName = str(fd, "full_name");
+  const school = str(fd, "school");
+  const spans = fd.getAll("grade_spans").map(String).filter((s): s is GradeSpan => GRADE_SPANS.includes(s as GradeSpan));
+  const picked = fd.getAll("subjects").map(String); // "KOD|SPAN"
+
+  if (spans.length === 0) return { error: "Välj minst ett stadium." };
+  if (picked.length === 0) return { error: "Välj minst ett ämne som du undervisar i." };
+
+  const { error: pErr } = await supabase
+    .from("profiles")
+    .upsert({ id: user.id, full_name: fullName, school, grade_spans: spans, onboarded: true });
+  if (pErr) return { error: dbError(pErr.message) };
+
+  const rows = picked
+    .map((p, i) => {
+      const [code, span] = p.split("|");
+      const s = SKOLVERKET_SUBJECTS.find((x) => x.code === code);
+      if (!s || !GRADE_SPANS.includes(span as GradeSpan)) return null;
+      return { user_id: user.id, skolverket_code: s.code, name: s.name, grade_span: span, color: COLOR_KEYS[i % (COLOR_KEYS.length - 1)] };
+    })
+    .filter((r) => r !== null);
+
+  if (rows.length) {
+    const { error } = await supabase.from("subjects").upsert(rows, { onConflict: "user_id,name,grade_span", ignoreDuplicates: true });
+    if (error) return { error: dbError(error.message) };
+  }
+  revalidatePath("/", "layout");
+  redirect("/oversikt");
+}
+
+export async function saveProfile(_prev: FormState, fd: FormData): Promise<FormState> {
+  const { supabase, user } = await requireUser();
+  const spans = fd.getAll("grade_spans").map(String).filter((s) => GRADE_SPANS.includes(s as GradeSpan));
+  const { error } = await supabase
+    .from("profiles")
+    .update({ full_name: str(fd, "full_name"), school: str(fd, "school"), grade_spans: spans })
+    .eq("id", user.id);
+  if (error) return { error: dbError(error.message) };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function addSubject(_prev: FormState, fd: FormData): Promise<FormState> {
+  const { supabase } = await requireUser();
+  const code = str(fd, "code");
+  const span = str(fd, "grade_span");
+  const custom = str(fd, "custom_name");
+  const colorKey = str(fd, "color") ?? "indigo";
+  if (!span || !GRADE_SPANS.includes(span as GradeSpan)) return { error: "Välj stadium." };
+  const sv = SKOLVERKET_SUBJECTS.find((s) => s.code === code);
+  const name = sv?.name ?? custom;
+  if (!name) return { error: "Välj ett ämne eller skriv ett eget namn." };
+  const { error } = await supabase.from("subjects").insert({
+    skolverket_code: sv?.code ?? null,
+    name,
+    grade_span: span,
+    color: COLOR_KEYS.includes(colorKey as never) ? colorKey : "indigo",
+  });
+  if (error) return { error: dbError(error.message) };
+  revalidatePath("/amnen");
+  return { ok: true };
+}
+
+export async function updateSubjectColor(id: string, colorKey: string) {
+  const { supabase } = await requireUser();
+  if (!COLOR_KEYS.includes(colorKey as never)) return;
+  await supabase.from("subjects").update({ color: colorKey }).eq("id", id);
+  revalidatePath("/", "layout");
+}
+
+export async function deleteSubject(id: string) {
+  const { supabase } = await requireUser();
+  await supabase.from("subjects").delete().eq("id", id);
+  revalidatePath("/", "layout");
+}
+
+// ---------- Block ----------
+
+export async function saveBlock(_prev: FormState, fd: FormData): Promise<FormState> {
+  const { supabase } = await requireUser();
+  const id = str(fd, "id");
+  const title = str(fd, "title");
+  const start = str(fd, "start_date");
+  const end = str(fd, "end_date");
+  if (!title || !start || !end) return { error: "Fyll i namn, startdatum och slutdatum." };
+  const row = {
+    title,
+    description: str(fd, "description"),
+    subject_id: str(fd, "subject_id"),
+    grade: int(fd, "grade"),
+    start_date: start,
+    end_date: end,
+    color: str(fd, "color") ?? "indigo",
+  };
+  const res = id
+    ? await supabase.from("blocks").update(row).eq("id", id).select("id").single()
+    : await supabase.from("blocks").insert(row).select("id").single();
+  if (res.error) return { error: dbError(res.error.message) };
+  revalidatePath("/", "layout");
+  redirect(`/block/${res.data.id}`);
+}
+
+export async function deleteBlock(id: string) {
+  const { supabase } = await requireUser();
+  await supabase.from("blocks").delete().eq("id", id);
+  revalidatePath("/", "layout");
+  redirect("/block");
+}
+
+// ---------- Områdesplaneringar ----------
+
+export async function saveArea(_prev: FormState, fd: FormData): Promise<FormState> {
+  const { supabase } = await requireUser();
+  const id = str(fd, "id");
+  const title = str(fd, "title");
+  const start = str(fd, "start_date");
+  const end = str(fd, "end_date");
+  if (!title || !start || !end) return { error: "Fyll i namn, startdatum och slutdatum." };
+  const row = {
+    title,
+    description: str(fd, "description"),
+    subject_id: str(fd, "subject_id"),
+    block_id: str(fd, "block_id"),
+    grade: int(fd, "grade"),
+    start_date: start,
+    end_date: end,
+    goals: str(fd, "goals"),
+    assessment: str(fd, "assessment"),
+    status: str(fd, "status") ?? "planerad",
+    central_content: contentRefs(fd),
+    grading_criteria: criteriaRefs(fd),
+  };
+  const res = id
+    ? await supabase.from("area_plans").update(row).eq("id", id).select("id").single()
+    : await supabase.from("area_plans").insert(row).select("id").single();
+  if (res.error) return { error: dbError(res.error.message) };
+  revalidatePath("/", "layout");
+  redirect(`/omraden/${res.data.id}`);
+}
+
+export async function deleteArea(id: string) {
+  const { supabase } = await requireUser();
+  await supabase.from("area_plans").delete().eq("id", id);
+  revalidatePath("/", "layout");
+  redirect("/omraden");
+}
+
+// ---------- Lektioner ----------
+
+export async function saveLesson(_prev: FormState, fd: FormData): Promise<FormState> {
+  const { supabase } = await requireUser();
+  const id = str(fd, "id");
+  const title = str(fd, "title");
+  const date = str(fd, "lesson_date");
+  if (!title || !date) return { error: "Fyll i rubrik och datum." };
+  const row = {
+    title,
+    lesson_date: date,
+    start_time: str(fd, "start_time"),
+    duration_minutes: int(fd, "duration_minutes"),
+    subject_id: str(fd, "subject_id"),
+    area_plan_id: str(fd, "area_plan_id"),
+    goals: str(fd, "goals"),
+    content: str(fd, "content"),
+    materials: str(fd, "materials"),
+    homework: str(fd, "homework"),
+    notes: str(fd, "notes"),
+    reflection: str(fd, "reflection"),
+    status: str(fd, "status") ?? "planerad",
+    central_content: contentRefs(fd),
+    grading_criteria: criteriaRefs(fd),
+  };
+  const res = id
+    ? await supabase.from("lessons").update(row).eq("id", id).select("id").single()
+    : await supabase.from("lessons").insert(row).select("id").single();
+  if (res.error) return { error: dbError(res.error.message) };
+  revalidatePath("/", "layout");
+  redirect(`/lektioner/${res.data.id}`);
+}
+
+export async function setLessonStatus(id: string, status: string) {
+  const { supabase } = await requireUser();
+  if (!["planerad", "genomford", "installd"].includes(status)) return;
+  await supabase.from("lessons").update({ status }).eq("id", id);
+  revalidatePath("/", "layout");
+}
+
+export async function duplicateLesson(id: string) {
+  const { supabase } = await requireUser();
+  const { data: l } = await supabase.from("lessons").select("*").eq("id", id).single();
+  if (!l) return;
+  const { id: _id, created_at: _c, updated_at: _u, user_id: _uid, ...rest } = l;
+  void _id; void _c; void _u; void _uid;
+  const { data } = await supabase
+    .from("lessons")
+    .insert({ ...rest, title: `${l.title} (kopia)`, status: "planerad", reflection: null })
+    .select("id")
+    .single();
+  revalidatePath("/", "layout");
+  if (data) redirect(`/lektioner/${data.id}/redigera`);
+}
+
+export async function deleteLesson(id: string) {
+  const { supabase } = await requireUser();
+  await supabase.from("lessons").delete().eq("id", id);
+  revalidatePath("/", "layout");
+  redirect("/lektioner");
+}

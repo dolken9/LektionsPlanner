@@ -1,0 +1,48 @@
+// Genererad från Supabase-schemat (supabase gen types). Uppdatera vid schemaändringar.
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  __InternalSupabase: { PostgrestVersion: "17.1" }
+  public: {
+    Tables: {
+      profiles: {
+        Row: {id: string; full_name: string | null; school: string | null; grade_spans: string[]; onboarded: boolean; created_at: string; updated_at: string }
+        Insert: {id: string; full_name?: string | null; school?: string | null; grade_spans?: string[]; onboarded?: boolean; created_at?: string; updated_at?: string }
+        Update: {id?: string; full_name?: string | null; school?: string | null; grade_spans?: string[]; onboarded?: boolean; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
+      subjects: {
+        Row: {id: string; user_id: string; skolverket_code: string | null; name: string; grade_span: string; color: string; created_at: string }
+        Insert: {id?: string; user_id?: string; skolverket_code?: string | null; name: string; grade_span: string; color?: string; created_at?: string }
+        Update: {id?: string; user_id?: string; skolverket_code?: string | null; name?: string; grade_span?: string; color?: string; created_at?: string }
+        Relationships: []
+      }
+      blocks: {
+        Row: {id: string; user_id: string; subject_id: string | null; title: string; description: string | null; grade: number | null; start_date: string; end_date: string; color: string; created_at: string; updated_at: string }
+        Insert: {id?: string; user_id?: string; subject_id?: string | null; title: string; description?: string | null; grade?: number | null; start_date: string; end_date: string; color?: string; created_at?: string; updated_at?: string }
+        Update: {id?: string; user_id?: string; subject_id?: string | null; title?: string; description?: string | null; grade?: number | null; start_date?: string; end_date?: string; color?: string; created_at?: string; updated_at?: string }
+        Relationships: [{ foreignKeyName: "blocks_subject_id_fkey"; columns: ["subject_id"]; isOneToOne: false; referencedRelation: "subjects"; referencedColumns: ["id"] }]
+      }
+      area_plans: {
+        Row: {id: string; user_id: string; block_id: string | null; subject_id: string | null; title: string; description: string | null; grade: number | null; start_date: string; end_date: string; goals: string | null; assessment: string | null; central_content: Json; grading_criteria: Json; status: string; created_at: string; updated_at: string }
+        Insert: {id?: string; user_id?: string; block_id?: string | null; subject_id?: string | null; title: string; description?: string | null; grade?: number | null; start_date: string; end_date: string; goals?: string | null; assessment?: string | null; central_content?: Json; grading_criteria?: Json; status?: string; created_at?: string; updated_at?: string }
+        Update: {id?: string; user_id?: string; block_id?: string | null; subject_id?: string | null; title?: string; description?: string | null; grade?: number | null; start_date?: string; end_date?: string; goals?: string | null; assessment?: string | null; central_content?: Json; grading_criteria?: Json; status?: string; created_at?: string; updated_at?: string }
+        Relationships: [{ foreignKeyName: "area_plans_block_id_fkey"; columns: ["block_id"]; isOneToOne: false; referencedRelation: "blocks"; referencedColumns: ["id"] }, { foreignKeyName: "area_plans_subject_id_fkey"; columns: ["subject_id"]; isOneToOne: false; referencedRelation: "subjects"; referencedColumns: ["id"] }]
+      }
+      lessons: {
+        Row: {id: string; user_id: string; area_plan_id: string | null; subject_id: string | null; title: string; lesson_date: string; start_time: string | null; duration_minutes: number | null; goals: string | null; content: string | null; materials: string | null; homework: string | null; notes: string | null; reflection: string | null; central_content: Json; grading_criteria: Json; status: string; created_at: string; updated_at: string }
+        Insert: {id?: string; user_id?: string; area_plan_id?: string | null; subject_id?: string | null; title: string; lesson_date: string; start_time?: string | null; duration_minutes?: number | null; goals?: string | null; content?: string | null; materials?: string | null; homework?: string | null; notes?: string | null; reflection?: string | null; central_content?: Json; grading_criteria?: Json; status?: string; created_at?: string; updated_at?: string }
+        Update: {id?: string; user_id?: string; area_plan_id?: string | null; subject_id?: string | null; title?: string; lesson_date?: string; start_time?: string | null; duration_minutes?: number | null; goals?: string | null; content?: string | null; materials?: string | null; homework?: string | null; notes?: string | null; reflection?: string | null; central_content?: Json; grading_criteria?: Json; status?: string; created_at?: string; updated_at?: string }
+        Relationships: [{ foreignKeyName: "lessons_area_plan_id_fkey"; columns: ["area_plan_id"]; isOneToOne: false; referencedRelation: "area_plans"; referencedColumns: ["id"] }, { foreignKeyName: "lessons_subject_id_fkey"; columns: ["subject_id"]; isOneToOne: false; referencedRelation: "subjects"; referencedColumns: ["id"] }]
+      }
+    }
+    Views: { [_ in never]: never }
+    Functions: { [_ in never]: never }
+    Enums: { [_ in never]: never }
+    CompositeTypes: { [_ in never]: never }
+  }
+}
+
+export type Tables<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Row"]
+export type TablesInsert<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Insert"]
+export type TablesUpdate<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Update"]
