@@ -30,7 +30,7 @@ export default function Home() {
             Planera undervisningen med <span className="text-indigo-600">överblick</span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-600">
-            Lektionsplaneraren samlar block, områdesplaneringar och lektioner på ett ställe – med kursplaner och
+            LektionsPlanner samlar block, områdesplaneringar och lektioner på ett ställe – med kursplaner och
             betygskriterier från Skolverket precis där du behöver dem.
           </p>
           <div className="mt-10 flex justify-center gap-3">

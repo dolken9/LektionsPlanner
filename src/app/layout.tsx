@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Lektionsplaneraren", template: "%s · Lektionsplaneraren" },
+  title: { default: "LektionsPlanner", template: "%s · LektionsPlanner" },
   description: "Planera lektioner, arbetsområden och block för grundskolan – med Skolverkets kursplaner nära till hands.",
 };
 

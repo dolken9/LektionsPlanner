@@ -9,7 +9,7 @@ export function Logo({ href = "/" }: { href?: string }) {
           <path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13V4Z" fill="currentColor" opacity=".55" />
         </svg>
       </span>
-      Lektionsplaneraren
+      LektionsPlanner
     </Link>
   );
 }

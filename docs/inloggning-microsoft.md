@@ -6,7 +6,7 @@
 > numera *publisher verification* via Microsoft Partner Network.
 
 Inloggningen med Microsoft bygger på OAuth. Det betyder att Microsoft kontrollerar vem
-användaren är och sedan skickar tillbaka hen till Lektionsplaneraren. För att det ska fungera
+användaren är och sedan skickar tillbaka hen till LektionsPlanner. För att det ska fungera
 behöver Microsoft känna till appen (steg 1) och Supabase behöver nycklarna från Microsoft (steg 2).
 Det tar ungefär 10 minuter. Ingen kod behöver ändras.
 
@@ -16,7 +16,7 @@ Det tar ungefär 10 minuter. Ingen kod behöver ändras.
    (Ett vanligt privatkonto går bra. Har du inget Azure-konto kan du skapa ett gratis.)
 2. Sök efter **App registrations** (Appregistreringar) i sökfältet högst upp och öppna det.
 3. Klicka på **New registration** och fyll i:
-   - **Name:** `Lektionsplaneraren`
+   - **Name:** `LektionsPlanner`
    - **Supported account types:** välj
      *Accounts in any organizational directory and personal Microsoft accounts*.
      Då kan både lärare med skolkonto (t.ex. Office 365 från kommunen) och privata konton logga in.

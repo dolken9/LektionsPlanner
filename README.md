@@ -1,4 +1,4 @@
-# Lektionsplaneraren
+# LektionsPlanner
 
 En webbapp för lärare i grundskolan (F–3, 4–6 och 7–9) som vill planera undervisningen med överblick:
 
