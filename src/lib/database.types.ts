@@ -53,9 +53,18 @@ export type Database = {
         Update: {area_plan_id?: string; class_id?: string; user_id?: string }
         Relationships: [{ foreignKeyName: "area_plan_classes_area_plan_id_fkey"; columns: ["area_plan_id"]; isOneToOne: false; referencedRelation: "area_plans"; referencedColumns: ["id"] }, { foreignKeyName: "area_plan_classes_class_id_fkey"; columns: ["class_id"]; isOneToOne: false; referencedRelation: "classes"; referencedColumns: ["id"] }]
       }
+      achievements: {
+        Row: {user_id: string; key: string; earned_at: string; seen_at: string | null }
+        Insert: {user_id?: string; key: string; earned_at?: string; seen_at?: string | null }
+        Update: {user_id?: string; key?: string; earned_at?: string; seen_at?: string | null }
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
-    Functions: { [_ in never]: never }
+    Functions: {
+      sync_achievements: { Args: Record<PropertyKey, never>; Returns: { key: string; earned_at: string }[] }
+      mark_achievements_seen: { Args: Record<PropertyKey, never>; Returns: undefined }
+    }
     Enums: { [_ in never]: never }
     CompositeTypes: { [_ in never]: never }
   }

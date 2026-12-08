@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   Settings,
+  Trophy,
   X,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
@@ -25,6 +26,7 @@ const nav = [
   { href: "/lektioner", label: "Lektioner", icon: BookOpenCheck },
   { href: "/omraden", label: "Områdesplaneringar", icon: CalendarRange },
   { href: "/block", label: "Block", icon: Layers },
+  { href: "/utmarkelser", label: "Utmärkelser", icon: Trophy },
 ];
 const nav2 = [
   { href: "/amnen", label: "Mina ämnen", icon: GraduationCap },
