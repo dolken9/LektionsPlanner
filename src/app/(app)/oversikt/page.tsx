@@ -45,7 +45,7 @@ export default async function OverviewPage() {
     if (!rowMap.has(key))
       rowMap.set(key, {
         key,
-        label: subject ? <SubjectTag subject={subject} /> : <span className="text-slate-500">Övrigt</span>,
+        label: subject ? <SubjectTag subject={subject} /> : <span className="text-slate-500 dark:text-slate-400">Övrigt</span>,
         items: [],
       });
     return rowMap.get(key)!;
@@ -71,7 +71,7 @@ export default async function OverviewPage() {
     <>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-indigo-600">
+          <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">
             {formatWeekday(today)} · vecka {isoWeek(today)}
           </p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight">
@@ -91,7 +91,7 @@ export default async function OverviewPage() {
           <CardHeader
             title="Idag"
             description={todays.length ? `${todays.length} lektion${todays.length > 1 ? "er" : ""}` : undefined}
-            action={<Link href={`/lektioner?vecka=${week}`} className="text-sm font-medium text-indigo-600 hover:text-indigo-500">Veckovy →</Link>}
+            action={<Link href={`/lektioner?vecka=${week}`} className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400">Veckovy →</Link>}
           />
           <div className="p-5">
             {todays.length === 0 ? (
@@ -106,15 +106,15 @@ export default async function OverviewPage() {
             )}
             {upcoming.length > 0 && (
               <div className="mt-6">
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Kommande</h3>
-                <ul className="divide-y divide-slate-100">
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Kommande</h3>
+                <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                   {upcoming.map((l) => (
                     <li key={l.id}>
-                      <Link href={`/lektioner/${l.id}`} className="flex items-center gap-3 py-2.5 text-sm hover:text-indigo-700">
+                      <Link href={`/lektioner/${l.id}`} className="flex items-center gap-3 py-2.5 text-sm hover:text-indigo-700 dark:hover:text-indigo-300">
                         <span className={`size-2 shrink-0 rounded-full ${color(l.subject?.color).dot}`} />
-                        <span className="w-28 shrink-0 text-slate-500">{formatWeekday(l.lesson_date).split(" ").slice(0, 2).join(" ")}</span>
+                        <span className="w-28 shrink-0 text-slate-500 dark:text-slate-400">{formatWeekday(l.lesson_date).split(" ").slice(0, 2).join(" ")}</span>
                         <span className="truncate font-medium">{l.title}</span>
-                        <span className="ml-auto hidden truncate text-xs text-slate-400 sm:block">{l.area?.title}</span>
+                        <span className="ml-auto hidden truncate text-xs text-slate-400 dark:text-slate-500 sm:block">{l.area?.title}</span>
                       </Link>
                     </li>
                   ))}
@@ -125,28 +125,28 @@ export default async function OverviewPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Pågående områden" action={<Link href="/omraden" className="text-sm font-medium text-indigo-600 hover:text-indigo-500">Alla →</Link>} />
+          <CardHeader title="Pågående områden" action={<Link href="/omraden" className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400">Alla →</Link>} />
           <div className="space-y-3 p-5">
             {activeAreas.length === 0 && nextAreas.length === 0 && (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 Inga aktiva områdesplaneringar.{" "}
-                <Link href="/omraden/ny" className="font-medium text-indigo-600">Skapa en</Link>
+                <Link href="/omraden/ny" className="font-medium text-indigo-600 dark:text-indigo-400">Skapa en</Link>
               </p>
             )}
             {activeAreas.map((a) => {
               const total = Math.max(daysBetween(a.start_date, a.end_date), 1);
               const progress = Math.min(100, Math.round((daysBetween(a.start_date, today) / total) * 100));
               return (
-                <Link key={a.id} href={`/omraden/${a.id}`} className="block rounded-xl p-3 ring-1 ring-slate-200 transition hover:ring-indigo-300">
+                <Link key={a.id} href={`/omraden/${a.id}`} className="block rounded-xl p-3 ring-1 ring-slate-200 dark:ring-slate-800 transition hover:ring-indigo-300 dark:hover:ring-indigo-500/50">
                   <div className="flex items-start justify-between gap-2">
                     <div className="font-medium">{a.title}</div>
-                    <span className="shrink-0 text-xs text-slate-400">{counts.get(a.id) ?? 0} lekt.</span>
+                    <span className="shrink-0 text-xs text-slate-400 dark:text-slate-500">{counts.get(a.id) ?? 0} lekt.</span>
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                     <SubjectTag subject={a.subject} />
                     {formatRange(a.start_date, a.end_date)}
                   </div>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                     <div className={`h-full rounded-full ${color(a.subject?.color).bar}`} style={{ width: `${progress}%` }} />
                   </div>
                 </Link>
@@ -154,11 +154,11 @@ export default async function OverviewPage() {
             })}
             {nextAreas.length > 0 && (
               <div className="pt-2">
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Härnäst</h3>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Härnäst</h3>
                 {nextAreas.map((a) => (
-                  <Link key={a.id} href={`/omraden/${a.id}`} className="flex items-center justify-between gap-2 py-1.5 text-sm hover:text-indigo-700">
+                  <Link key={a.id} href={`/omraden/${a.id}`} className="flex items-center justify-between gap-2 py-1.5 text-sm hover:text-indigo-700 dark:hover:text-indigo-300">
                     <span className="truncate">{a.title}</span>
-                    <span className="shrink-0 text-xs text-slate-400">{formatRange(a.start_date, a.end_date).split(" – ")[0]}</span>
+                    <span className="shrink-0 text-xs text-slate-400 dark:text-slate-500">{formatRange(a.start_date, a.end_date).split(" – ")[0]}</span>
                   </Link>
                 ))}
               </div>
@@ -171,7 +171,7 @@ export default async function OverviewPage() {
         <CardHeader
           title={`Läsåret ${sy.label}`}
           description="Block (ljusa) och områdesplaneringar (fyllda) per ämne. Röd linje = idag."
-          action={<Link href="/block" className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-500">Blockplanering <ArrowRight className="size-3.5" /></Link>}
+          action={<Link href="/block" className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400">Blockplanering <ArrowRight className="size-3.5" /></Link>}
         />
         <div className="p-5">
           {rows.length === 0 ? (

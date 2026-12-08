@@ -59,7 +59,7 @@ export function ColorPicker({ defaultValue = "indigo" }: { defaultValue?: string
           <input type="radio" name="color" value={k} defaultChecked={k === defaultValue} className="peer sr-only" />
           <span
             className={cn(
-              "block size-7 rounded-full ring-2 ring-transparent ring-offset-2 transition peer-checked:ring-slate-900 peer-focus-visible:ring-indigo-500",
+              "block size-7 rounded-full ring-2 ring-transparent ring-offset-2 dark:ring-offset-slate-900 transition peer-checked:ring-slate-900 dark:peer-checked:ring-slate-100 peer-focus-visible:ring-indigo-500",
               COLORS[k].dot,
             )}
           />
@@ -71,10 +71,10 @@ export function ColorPicker({ defaultValue = "indigo" }: { defaultValue?: string
 
 export function FormSection({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-6 border-b border-slate-100 py-8 first:pt-0 last:border-0 md:grid-cols-3">
+    <section className="grid gap-6 border-b border-slate-100 dark:border-slate-800 py-8 first:pt-0 last:border-0 md:grid-cols-3">
       <div>
-        <h2 className="font-semibold text-slate-900">{title}</h2>
-        {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
+        <h2 className="font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+        {description && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>}
       </div>
       <div className="space-y-5 md:col-span-2">{children}</div>
     </section>

@@ -13,7 +13,7 @@ export default async function EditLessonPage({ params }: PageProps<"/lektioner/[
   return (
     <>
       <PageHeader
-        breadcrumb={<Link href={`/lektioner/${id}`} className="hover:text-slate-700">← {lesson.title}</Link>}
+        breadcrumb={<Link href={`/lektioner/${id}`} className="hover:text-slate-700 dark:hover:text-slate-300">← {lesson.title}</Link>}
         title="Redigera lektion"
       />
       <LessonForm lesson={lesson} subjects={subjects} areas={areas} />

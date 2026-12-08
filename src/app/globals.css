@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Mörkt läge styrs av klassen .dark på <html> (sätts av temaskriptet i layout.tsx). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
@@ -7,14 +10,25 @@
 html {
   color-scheme: light;
 }
+html.dark {
+  color-scheme: dark;
+}
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+}
+
+/* Mjuk övergång när man byter tema (men inte vid sidladdning). */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, fill 200ms ease !important;
 }
 
 /* Text från Skolverket (kursplaner) */
 .prose-sv p { @apply mb-3 leading-relaxed; }
-.prose-sv h3 { @apply mt-5 mb-2 text-base font-semibold text-slate-900; }
-.prose-sv h4 { @apply mt-4 mb-1.5 font-semibold text-slate-800; }
+.prose-sv h3 { @apply mt-5 mb-2 text-base font-semibold text-slate-900 dark:text-slate-100; }
+.prose-sv h4 { @apply mt-4 mb-1.5 font-semibold text-slate-800 dark:text-slate-200; }
 .prose-sv ul { @apply mb-3 list-disc space-y-1 pl-5; }
-.prose-sv strong { @apply font-semibold text-slate-900; }
+.prose-sv strong { @apply font-semibold text-slate-900 dark:text-slate-100; }

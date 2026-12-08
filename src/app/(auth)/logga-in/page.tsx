@@ -9,7 +9,7 @@ export default function LoginPage() {
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Välkommen tillbaka</h1>
-      <p className="mt-1 text-slate-500">Logga in för att fortsätta planera.</p>
+      <p className="mt-1 text-slate-500 dark:text-slate-400">Logga in för att fortsätta planera.</p>
       <div className="mt-8">
         {MICROSOFT_LOGIN_ENABLED && (
           <>
@@ -19,9 +19,9 @@ export default function LoginPage() {
         )}
         <LoginForm />
       </div>
-      <p className="mt-8 text-sm text-slate-500">
+      <p className="mt-8 text-sm text-slate-500 dark:text-slate-400">
         Inget konto?{" "}
-        <Link href="/registrera" className="font-medium text-indigo-600 hover:text-indigo-500">
+        <Link href="/registrera" className="font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400">
           Skapa ett gratis
         </Link>
       </p>

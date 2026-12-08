@@ -39,7 +39,7 @@ export default async function LessonsPage({ searchParams }: PageProps<"/lektione
           )}
         </div>
         <div className="text-lg font-semibold">
-          Vecka {isoWeek(monday)} <span className="font-normal text-slate-500">· {formatShort(monday)} – {formatShort(sunday)}</span>
+          Vecka {isoWeek(monday)} <span className="font-normal text-slate-500 dark:text-slate-400">· {formatShort(monday)} – {formatShort(sunday)}</span>
         </div>
       </div>
 
@@ -48,17 +48,17 @@ export default async function LessonsPage({ searchParams }: PageProps<"/lektione
           const list = lessons.filter((l) => l.lesson_date === d);
           const isToday = d === today;
           return (
-            <div key={d} className={cn("flex min-h-48 flex-col rounded-2xl p-2.5 ring-1", isToday ? "bg-indigo-50/60 ring-indigo-200" : "bg-white ring-slate-200")}>
+            <div key={d} className={cn("flex min-h-48 flex-col rounded-2xl p-2.5 ring-1", isToday ? "bg-indigo-50/60 dark:bg-indigo-500/10 ring-indigo-200 dark:ring-indigo-500/30" : "bg-white dark:bg-slate-900 ring-slate-200 dark:ring-slate-800")}>
               <div className="mb-2 flex items-baseline justify-between px-1">
-                <span className={cn("text-sm font-semibold capitalize", isToday ? "text-indigo-700" : "text-slate-700")}>{weekdayShort(d).replace(".", "")}</span>
-                <span className={cn("text-xs", isToday ? "font-semibold text-indigo-700" : "text-slate-400")}>{formatShort(d)}</span>
+                <span className={cn("text-sm font-semibold capitalize", isToday ? "text-indigo-700 dark:text-indigo-300" : "text-slate-700 dark:text-slate-300")}>{weekdayShort(d).replace(".", "")}</span>
+                <span className={cn("text-xs", isToday ? "font-semibold text-indigo-700 dark:text-indigo-300" : "text-slate-400 dark:text-slate-500")}>{formatShort(d)}</span>
               </div>
               <div className="flex-1 space-y-2">
                 {list.map((l) => <LessonCard key={l.id} lesson={l} compact />)}
               </div>
               <Link
                 href={`/lektioner/ny?datum=${d}`}
-                className="mt-2 flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-medium text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                className="mt-2 flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-medium text-slate-400 dark:text-slate-500 transition hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-300"
               >
                 <Plus className="size-3.5" /> Lägg till
               </Link>
@@ -67,7 +67,7 @@ export default async function LessonsPage({ searchParams }: PageProps<"/lektione
         })}
       </div>
       {lessons.length === 0 && (
-        <p className="mt-6 text-center text-sm text-slate-500">Inga lektioner planerade den här veckan.</p>
+        <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">Inga lektioner planerade den här veckan.</p>
       )}
     </>
   );

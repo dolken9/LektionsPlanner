@@ -12,7 +12,7 @@ export default async function EditBlockPage({ params }: PageProps<"/block/[id]/r
   if (!block) notFound();
   return (
     <>
-      <PageHeader breadcrumb={<Link href={`/block/${id}`} className="hover:text-slate-700">← {block.title}</Link>} title="Redigera block" />
+      <PageHeader breadcrumb={<Link href={`/block/${id}`} className="hover:text-slate-700 dark:hover:text-slate-300">← {block.title}</Link>} title="Redigera block" />
       <BlockForm block={block} subjects={subjects} />
     </>
   );
