@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { MICROSOFT_LOGIN_ENABLED } from "@/lib/constants";
 
 export type AuthState = { error?: string; message?: string } | undefined;
 
@@ -59,6 +60,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
 }
 
 export async function signInWithMicrosoft(): Promise<AuthState> {
+  if (!MICROSOFT_LOGIN_ENABLED) return { error: "Microsoft-inloggning är inte aktiverad." };
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "azure",

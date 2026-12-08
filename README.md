@@ -7,7 +7,7 @@ En webbapp för lärare i grundskolan (F–3, 4–6 och 7–9) som vill planera 
 - **Lektioner** – planeras vecka för vecka och kopplas till en områdesplanering.
 - **Skolverket inbyggt** – centralt innehåll, betygskriterier och syfte hämtas från Skolverkets öppna
   Syllabus-API och kan kopplas till planeringar med ett klick.
-- **Inloggning** med Microsoft-konto eller e-post och lösenord (Supabase Auth). Varje lärare ser bara sina egna planeringar (Row Level Security).
+- **Inloggning** med e-post och lösenord (Supabase Auth). Microsoft-inloggning finns färdigbyggd men är avstängd tills vidare. Varje lärare ser bara sina egna planeringar (Row Level Security).
 
 ## Teknik
 
@@ -37,9 +37,9 @@ Schemat finns i [`supabase/migrations`](supabase/migrations) och är redan appli
 
 Alla tabeller har RLS: en lärare kan bara läsa och ändra rader där `user_id` är hens eget id, och kan bara koppla till sina egna ämnen, block och områden.
 
-## Inloggning med Microsoft
+## Inloggning med Microsoft (avstängd tills vidare)
 
-Se [docs/inloggning-microsoft.md](docs/inloggning-microsoft.md) för en steg-för-steg-guide.
+Knappen visas inte förrän miljövariabeln `NEXT_PUBLIC_ENABLE_MICROSOFT_LOGIN=true` är satt. Microsoft kräver numera publisher verification (via Microsoft Partner Network) för att konton från andra organisationer, t.ex. skolkonton, ska kunna logga in utan att deras IT-avdelning godkänner appen. När det är på plats: följ [docs/inloggning-microsoft.md](docs/inloggning-microsoft.md) och sätt variabeln till `true`.
 
 ## Publicera (Vercel)
 

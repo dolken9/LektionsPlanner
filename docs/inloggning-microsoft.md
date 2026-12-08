@@ -1,5 +1,10 @@
 # Slå på inloggning med Microsoft
 
+> **Status:** avstängd tills vidare. Knappen visas först när miljövariabeln
+> `NEXT_PUBLIC_ENABLE_MICROSOFT_LOGIN=true` är satt (lokalt i `.env.local`, på Vercel under Environment Variables).
+> För att lärare med skolkonton ska kunna logga in utan att skolans IT godkänner appen kräver Microsoft
+> numera *publisher verification* via Microsoft Partner Network.
+
 Inloggningen med Microsoft bygger på OAuth. Det betyder att Microsoft kontrollerar vem
 användaren är och sedan skickar tillbaka hen till Lektionsplaneraren. För att det ska fungera
 behöver Microsoft känna till appen (steg 1) och Supabase behöver nycklarna från Microsoft (steg 2).
@@ -47,7 +52,7 @@ Supabase skickar bara tillbaka användare till adresser som du har godkänt.
    - `https://<din-sajt>/**`
 4. Spara.
 
-Klart! Knappen **Fortsätt med Microsoft** på inloggningssidan fungerar nu.
+Sätt till sist `NEXT_PUBLIC_ENABLE_MICROSOFT_LOGIN=true` och publicera om. Då visas knappen **Fortsätt med Microsoft** på inloggningssidan.
 
 ## Om något strular
 

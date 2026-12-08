@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MicrosoftButton, Divider } from "../microsoft-button";
+import { MICROSOFT_LOGIN_ENABLED } from "@/lib/constants";
 import { SignUpForm } from "./signup-form";
 
 export const metadata = { title: "Skapa konto" };
@@ -10,8 +11,12 @@ export default function SignUpPage() {
       <h1 className="text-2xl font-semibold tracking-tight">Skapa ditt konto</h1>
       <p className="mt-1 text-slate-500">Kom igång på en minut. Dina planeringar är bara dina.</p>
       <div className="mt-8">
-        <MicrosoftButton label="Skapa konto med Microsoft" />
-        <Divider />
+        {MICROSOFT_LOGIN_ENABLED && (
+          <>
+            <MicrosoftButton label="Skapa konto med Microsoft" />
+            <Divider />
+          </>
+        )}
         <SignUpForm />
       </div>
       <p className="mt-8 text-sm text-slate-500">

@@ -1,3 +1,6 @@
+/** Microsoft-inloggning är avstängd tills vidare. Sätt NEXT_PUBLIC_ENABLE_MICROSOFT_LOGIN=true för att visa knappen. */
+export const MICROSOFT_LOGIN_ENABLED = process.env.NEXT_PUBLIC_ENABLE_MICROSOFT_LOGIN === "true";
+
 export const GRADE_SPANS = ["F-3", "4-6", "7-9"] as const;
 export type GradeSpan = (typeof GRADE_SPANS)[number];
 
