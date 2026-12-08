@@ -32,3 +32,23 @@ html.theme-transition *::after {
 .prose-sv h4 { @apply mt-4 mb-1.5 font-semibold text-slate-800 dark:text-slate-200; }
 .prose-sv ul { @apply mb-3 list-disc space-y-1 pl-5; }
 .prose-sv strong { @apply font-semibold text-slate-900 dark:text-slate-100; }
+
+/* Utmärkelser: gratulationen glider in och lite konfetti faller. */
+@theme {
+  --animate-achievement-in: achievement-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --animate-confetti: confetti 1400ms ease-out both;
+
+  @keyframes achievement-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes confetti {
+    0% { opacity: 0; transform: translateY(-6px) rotate(0deg); }
+    15% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(120px) rotate(320deg); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-achievement-in, .animate-confetti { animation: none; }
+}

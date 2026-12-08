@@ -35,9 +35,18 @@ export type Database = {
         Update: {id?: string; user_id?: string; area_plan_id?: string | null; subject_id?: string | null; title?: string; lesson_date?: string; start_time?: string | null; duration_minutes?: number | null; goals?: string | null; content?: string | null; materials?: string | null; homework?: string | null; notes?: string | null; reflection?: string | null; central_content?: Json; grading_criteria?: Json; status?: string; created_at?: string; updated_at?: string }
         Relationships: [{ foreignKeyName: "lessons_area_plan_id_fkey"; columns: ["area_plan_id"]; isOneToOne: false; referencedRelation: "area_plans"; referencedColumns: ["id"] }, { foreignKeyName: "lessons_subject_id_fkey"; columns: ["subject_id"]; isOneToOne: false; referencedRelation: "subjects"; referencedColumns: ["id"] }]
       }
+      achievements: {
+        Row: {user_id: string; key: string; earned_at: string; seen_at: string | null }
+        Insert: {user_id?: string; key: string; earned_at?: string; seen_at?: string | null }
+        Update: {user_id?: string; key?: string; earned_at?: string; seen_at?: string | null }
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
-    Functions: { [_ in never]: never }
+    Functions: {
+      sync_achievements: { Args: Record<PropertyKey, never>; Returns: { key: string; earned_at: string }[] }
+      mark_achievements_seen: { Args: Record<PropertyKey, never>; Returns: undefined }
+    }
     Enums: { [_ in never]: never }
     CompositeTypes: { [_ in never]: never }
   }
