@@ -331,3 +331,76 @@ export async function deleteLesson(id: string) {
   revalidatePath("/", "layout");
   redirect("/lektioner");
 }
+
+// ---------- Koppla befintliga planeringar i efterhand ----------
+
+const MAX_LINK = 200;
+
+/**
+ * Kopplar områdesplaneringar till ett block (eller gör dem fristående med blockId = null).
+ * Områden utan ämne får blockets ämne, så att de hamnar rätt i filtreringar.
+ */
+export async function linkAreasToBlock(blockId: string | null, areaIds: string[]) {
+  const { supabase } = await requireUser();
+  const ids = [...new Set(areaIds)].slice(0, MAX_LINK);
+  if (!ids.length) return;
+  if (blockId) {
+    const { data: block } = await supabase.from("blocks").select("id, subject_id").eq("id", blockId).maybeSingle();
+    if (!block) return;
+    await supabase.from("area_plans").update({ block_id: block.id }).in("id", ids);
+    if (block.subject_id) {
+      await supabase.from("area_plans").update({ subject_id: block.subject_id }).in("id", ids).is("subject_id", null);
+    }
+  } else {
+    await supabase.from("area_plans").update({ block_id: null }).in("id", ids);
+  }
+  revalidatePath("/", "layout");
+}
+
+/**
+ * Kopplar lektioner till en områdesplanering (eller kopplar loss dem med areaId = null).
+ * Lektioner utan ämne får områdets ämne, och lektioner utan klasser får områdets klasser,
+ * på samma sätt som när man väljer område i lektionsformuläret.
+ */
+export async function linkLessonsToArea(areaId: string | null, lessonIds: string[]) {
+  const { supabase } = await requireUser();
+  const ids = [...new Set(lessonIds)].slice(0, MAX_LINK);
+  if (!ids.length) return;
+  if (!areaId) {
+    await supabase.from("lessons").update({ area_plan_id: null }).in("id", ids);
+    revalidatePath("/", "layout");
+    return;
+  }
+  const { data: area } = await supabase
+    .from("area_plans")
+    .select("id, subject_id, area_plan_classes(class_id)")
+    .eq("id", areaId)
+    .maybeSingle();
+  if (!area) return;
+  await supabase.from("lessons").update({ area_plan_id: area.id }).in("id", ids);
+  if (area.subject_id) {
+    await supabase.from("lessons").update({ subject_id: area.subject_id }).in("id", ids).is("subject_id", null);
+    const areaClasses = (area.area_plan_classes ?? []).map((x) => x.class_id);
+    if (areaClasses.length) {
+      const { data: lessons } = await supabase
+        .from("lessons")
+        .select("id, subject_id, lesson_classes(class_id)")
+        .in("id", ids);
+      const rows = (lessons ?? [])
+        .filter((l) => l.subject_id === area.subject_id && !(l.lesson_classes ?? []).length)
+        .flatMap((l) => areaClasses.map((class_id) => ({ lesson_id: l.id, class_id })));
+      if (rows.length) await supabase.from("lesson_classes").insert(rows);
+    }
+  }
+  revalidatePath("/", "layout");
+}
+
+/** Byter (eller tar bort) blocket för en enskild områdesplanering. */
+export async function setAreaBlock(areaId: string, blockId: string | null) {
+  await linkAreasToBlock(blockId, [areaId]);
+}
+
+/** Byter (eller tar bort) områdesplaneringen för en enskild lektion. */
+export async function setLessonArea(lessonId: string, areaId: string | null) {
+  await linkLessonsToArea(areaId, [lessonId]);
+}

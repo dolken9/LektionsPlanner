@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarRange, CheckCircle2, Clock, Copy, Pencil, RotateCcw } from "lucide-react";
-import { getLesson } from "@/lib/data";
-import { deleteLesson, duplicateLesson, setLessonStatus } from "../../actions";
+import { getAreas, getLesson } from "@/lib/data";
+import { deleteLesson, duplicateLesson, setLessonArea, setLessonStatus } from "../../actions";
 import { LESSON_STATUS } from "@/lib/constants";
-import { formatTime, formatWeekday, isoWeek, startOfWeek } from "@/lib/dates";
+import { formatRange, formatTime, formatWeekday, isoWeek, startOfWeek } from "@/lib/dates";
 import { Badge, ButtonLink, Card, CardHeader, PageHeader } from "@/components/ui";
 import { ClassTags, Prose, SubjectTag } from "@/components/bits";
 import { ActionButton, DeleteButton } from "@/components/action-buttons";
 import { LinkedSyllabus } from "@/components/linked-syllabus";
+import { ParentLink } from "@/components/link-existing";
 
 export default async function LessonPage({ params }: PageProps<"/lektioner/[id]">) {
   const { id } = await params;
-  const lesson = await getLesson(id);
+  const [lesson, areas] = await Promise.all([getLesson(id), getAreas()]);
   if (!lesson) notFound();
   const status = LESSON_STATUS[lesson.status as keyof typeof LESSON_STATUS];
 
@@ -58,16 +59,20 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
         }
       />
 
-      {lesson.area && (
-        <Link
-          href={`/omraden/${lesson.area.id}`}
-          className="mb-6 flex items-center gap-3 rounded-xl bg-white dark:bg-slate-900 px-4 py-3 text-sm ring-1 ring-slate-200 dark:ring-slate-800 transition hover:ring-indigo-300 dark:hover:ring-indigo-500/50"
-        >
-          <CalendarRange className="size-4 text-indigo-600 dark:text-indigo-400" />
-          <span className="text-slate-500 dark:text-slate-400">Del av områdesplaneringen</span>
-          <span className="font-medium">{lesson.area.title}</span>
-        </Link>
-      )}
+      <ParentLink
+        icon={<CalendarRange className="size-4 text-indigo-600 dark:text-indigo-400" />}
+        label="Del av områdesplaneringen"
+        noneLabel="Inte kopplad till någon områdesplanering"
+        connectLabel="Koppla till områdesplanering"
+        current={lesson.area ? { id: lesson.area.id, title: lesson.area.title, href: `/omraden/${lesson.area.id}` } : null}
+        options={areas
+          // Områden som pågår när lektionen hålls visas först.
+          .map((a) => ({ a, covers: lesson.lesson_date >= a.start_date && lesson.lesson_date <= a.end_date }))
+          .sort((x, y) => Number(y.covers) - Number(x.covers))
+          .map(({ a }) => ({ id: a.id, title: a.title, subjectId: a.subject_id, meta: formatRange(a.start_date, a.end_date) }))}
+        itemSubjectId={lesson.subject_id}
+        action={setLessonArea.bind(null, lesson.id)}
+      />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
