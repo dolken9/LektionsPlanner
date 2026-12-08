@@ -6,9 +6,9 @@ export type Database = {
   public: {
     Tables: {
       profiles: {
-        Row: {id: string; full_name: string | null; school: string | null; grade_spans: string[]; onboarded: boolean; theme: string; created_at: string; updated_at: string }
-        Insert: {id: string; full_name?: string | null; school?: string | null; grade_spans?: string[]; onboarded?: boolean; theme?: string; created_at?: string; updated_at?: string }
-        Update: {id?: string; full_name?: string | null; school?: string | null; grade_spans?: string[]; onboarded?: boolean; theme?: string; created_at?: string; updated_at?: string }
+        Row: {id: string; full_name: string | null; school: string | null; grade_spans: string[]; onboarded: boolean; theme: string; skola24_host: string | null; skola24_unit_guid: string | null; skola24_unit_name: string | null; skola24_signature: string | null; created_at: string; updated_at: string }
+        Insert: {id: string; full_name?: string | null; school?: string | null; grade_spans?: string[]; onboarded?: boolean; theme?: string; skola24_host?: string | null; skola24_unit_guid?: string | null; skola24_unit_name?: string | null; skola24_signature?: string | null; created_at?: string; updated_at?: string }
+        Update: {id?: string; full_name?: string | null; school?: string | null; grade_spans?: string[]; onboarded?: boolean; theme?: string; skola24_host?: string | null; skola24_unit_guid?: string | null; skola24_unit_name?: string | null; skola24_signature?: string | null; created_at?: string; updated_at?: string }
         Relationships: []
       }
       subjects: {

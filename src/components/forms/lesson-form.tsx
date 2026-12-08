@@ -20,7 +20,7 @@ export function LessonForm({
   subjects: Subject[];
   classes: SchoolClass[];
   areas: (Pick<AreaPlan, "id" | "title" | "subject_id" | "central_content"> & { classes?: ClassRef[] })[];
-  defaults?: { areaId?: string; date?: string; subjectId?: string };
+  defaults?: { areaId?: string; date?: string; subjectId?: string; startTime?: string; duration?: number; title?: string };
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveLesson, undefined);
   const initialArea = lesson?.area_plan_id ?? defaults?.areaId ?? "";
@@ -56,7 +56,7 @@ export function LessonForm({
       <Card className="px-6 py-8 sm:px-8">
         <FormSection title="Lektion" description="Grundinformation och koppling till områdesplanering.">
           <Field label="Rubrik" htmlFor="title">
-            <Input id="title" name="title" required defaultValue={lesson?.title} placeholder="t.ex. Introduktion till fotosyntes" autoFocus={!lesson} />
+            <Input id="title" name="title" required defaultValue={lesson?.title ?? defaults?.title} placeholder="t.ex. Introduktion till fotosyntes" autoFocus={!lesson} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Områdesplanering" htmlFor="area_plan_id">
@@ -79,10 +79,10 @@ export function LessonForm({
               <Input id="lesson_date" name="lesson_date" type="date" required defaultValue={lesson?.lesson_date ?? defaults?.date} />
             </Field>
             <Field label="Starttid" htmlFor="start_time">
-              <Input id="start_time" name="start_time" type="time" defaultValue={lesson?.start_time?.slice(0, 5) ?? ""} />
+              <Input id="start_time" name="start_time" type="time" defaultValue={lesson?.start_time?.slice(0, 5) ?? defaults?.startTime ?? ""} />
             </Field>
             <Field label="Längd (min)" htmlFor="duration_minutes">
-              <Input id="duration_minutes" name="duration_minutes" type="number" min={5} max={600} step={5} defaultValue={lesson?.duration_minutes ?? 60} />
+              <Input id="duration_minutes" name="duration_minutes" type="number" min={5} max={600} step={5} defaultValue={lesson?.duration_minutes ?? defaults?.duration ?? 60} />
             </Field>
           </div>
           {lesson && (

@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { GRADE_SPANS, SKOLVERKET_SUBJECTS, COLOR_KEYS, type GradeSpan } from "@/lib/constants";
-import type { Json } from "@/lib/database.types";
+import type { Database, Json } from "@/lib/database.types";
+import { normalizeHost } from "@/lib/skola24";
 import { safeHtml } from "@/lib/skolverket";
 
 export type FormState = { error?: string; ok?: boolean } | undefined;
@@ -100,6 +101,39 @@ export async function saveProfile(_prev: FormState, fd: FormData): Promise<FormS
     .from("profiles")
     .update({ full_name: str(fd, "full_name"), school: str(fd, "school"), grade_spans: spans })
     .eq("id", user.id);
+  if (error) return { error: dbError(error.message) };
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Sparar kommun, skola och lärarkod för Skola24, eller tar bort kopplingen. */
+export async function saveSkola24(_prev: FormState, fd: FormData): Promise<FormState> {
+  const { supabase, user } = await requireUser();
+  if (fd.get("intent") === "remove") {
+    const { error } = await supabase
+      .from("profiles")
+      .update({ skola24_host: null, skola24_unit_guid: null, skola24_unit_name: null, skola24_signature: null })
+      .eq("id", user.id);
+    if (error) return { error: dbError(error.message) };
+    revalidatePath("/", "layout");
+    return { ok: true };
+  }
+  const host = normalizeHost(str(fd, "skola24_host"));
+  const unitGuid = str(fd, "skola24_unit_guid");
+  const unitName = str(fd, "skola24_unit_name");
+  const signature = str(fd, "skola24_signature");
+  if (!host) return { error: "Skriv kommunens Skola24-adress, t.ex. goteborg.skola24.se." };
+  if (!unitGuid || unitGuid.length > 100) return { error: "Välj din skola i listan." };
+  if (!signature || signature.length > 40) return { error: "Skriv din lärarkod (signatur), t.ex. ABC." };
+  const update: Database["public"]["Tables"]["profiles"]["Update"] = {
+    skola24_host: host,
+    skola24_unit_guid: unitGuid,
+    skola24_unit_name: unitName?.slice(0, 200) ?? null,
+    skola24_signature: signature,
+  };
+  // Fyll i skolans namn i profilen om läraren inte redan skrivit något där.
+  if (unitName && fd.get("set_school") === "on") update.school = unitName.slice(0, 200);
+  const { error } = await supabase.from("profiles").update(update).eq("id", user.id);
   if (error) return { error: dbError(error.message) };
   revalidatePath("/", "layout");
   return { ok: true };
