@@ -2,26 +2,21 @@
 
 import { useActionState, useState } from "react";
 import { saveSkola24, type FormState } from "../actions";
-import { Alert, Button, Field, Input } from "@/components/ui";
+import { Alert, Button, Field } from "@/components/ui";
 import { Combobox } from "@/components/combobox";
+import { KOMMUNER, kommunHost } from "@/lib/kommuner";
+
+const KOMMUN_OPTIONS = KOMMUNER.map((k) => ({ value: kommunHost(k), label: k, hint: kommunHost(k) }));
+
+/** Gör om en inskriven adress (t.ex. "https://x.skola24.se/...") till "x.skola24.se". */
+function toHost(q: string) {
+  const s = q.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  const host = s.endsWith(".skola24.se") ? s : `${s.replace(/\.$/, "")}.skola24.se`;
+  return /^[a-z0-9-]+\.skola24\.se$/.test(host) ? host : null;
+}
 
 type Unit = { guid: string; name: string };
 
-/** Några vanliga kommuner. Andra skrivs in för hand, adressen syns på skolans schemasida. */
-const SUGGESTED_HOSTS = [
-  "goteborg.skola24.se",
-  "malmo.skola24.se",
-  "uppsala.skola24.se",
-  "linkoping.skola24.se",
-  "orebro.skola24.se",
-  "vasteras.skola24.se",
-  "helsingborg.skola24.se",
-  "norrkoping.skola24.se",
-  "jonkoping.skola24.se",
-  "umea.skola24.se",
-  "lund.skola24.se",
-  "boras.skola24.se",
-];
 
 export function SchoolForm({
   host: savedHost,
@@ -43,11 +38,11 @@ export function SchoolForm({
 
   const unitName = units?.find((u) => u.guid === unitGuid)?.name ?? (unitGuid === savedUnitGuid ? savedUnitName : "");
 
-  async function loadUnits() {
+  async function loadUnits(target = host) {
     setLoading(true);
     setLoadError(null);
     try {
-      const res = await fetch(`/api/skola24/units?host=${encodeURIComponent(host)}`);
+      const res = await fetch(`/api/skola24/units?host=${encodeURIComponent(target)}`);
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Kunde inte hämta skolorna.");
       setHost(json.host);
@@ -63,21 +58,29 @@ export function SchoolForm({
 
   return (
     <form action={action} className="space-y-4">
-      <Field label="Kommun i Skola24" htmlFor="skola24_host" hint="Adressen till kommunens schema, t.ex. goteborg.skola24.se.">
+      <Field label="Kommun i Skola24" htmlFor="skola24_host" hint="Välj din kommun i listan. Har kommunen en annan Skola24-adress kan du skriva den i sökrutan, t.ex. skolanamn.skola24.se.">
         <div className="flex gap-2">
-          <Input
+          <Combobox
             id="skola24_host"
             name="skola24_host"
-            list="skola24-hosts"
+            className="min-w-0 flex-1"
+            options={KOMMUN_OPTIONS}
             value={host}
-            onChange={(e) => setHost(e.target.value)}
-            placeholder="goteborg.skola24.se"
-            autoComplete="off"
+            onChange={(v) => {
+              setHost(v);
+              setUnits(null);
+              setLoadError(null);
+              void loadUnits(v);
+            }}
+            placeholder="Välj kommun…"
+            searchPlaceholder="Sök kommun eller skriv adressen…"
+            emptyText="Ingen kommun matchar"
+            freeText={{
+              label: (q) => `Använd adressen ”${toHost(q) ?? q}”`,
+              value: (q) => (/[.]/.test(q) ? toHost(q) : null),
+            }}
           />
-          <datalist id="skola24-hosts">
-            {SUGGESTED_HOSTS.map((h) => <option key={h} value={h} />)}
-          </datalist>
-          <Button type="button" variant="secondary" onClick={loadUnits} disabled={loading || !host.trim()}>
+          <Button type="button" variant="secondary" onClick={() => loadUnits()} disabled={loading || !host.trim()}>
             {loading ? "Hämtar…" : "Hämta skolor"}
           </Button>
         </div>

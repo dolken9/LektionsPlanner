@@ -88,7 +88,7 @@ export default async function CreateSchedulePage({ searchParams }: PageProps<"/s
         <Card className="p-6">
           <h2 className="mb-2 font-semibold">Så skapar du ditt schema</h2>
           <ol className="list-decimal space-y-1.5 pl-5 text-sm text-slate-600 dark:text-slate-300">
-            <li><b>Välj kommun och skola.</b> Skriv kommunens Skola24-adress, tryck på <i>Hämta skolor</i>, välj din skola och spara.</li>
+            <li><b>Välj kommun och skola.</b> Välj din kommun i listan (skolorna hämtas direkt), välj din skola och tryck <i>Spara skola</i>.</li>
             <li><b>Välj en klass du undervisar.</b> Klassens schema för veckan visas.</li>
             <li><b>Klicka på dina lektioner.</b> Är du mattelärare i 9C, öppna 9C, filtrera på <i>Matematik</i> och tryck <i>Lägg till</i> på mattelektionerna. Tider och dag följer med. Lektioner som går samtidigt, som språkval, ligger i en ruta där du väljer din i listan.</li>
             <li><b>Upprepa för dina andra klasser.</b> Allt du lägger till samlas i <i>Ditt schema</i> längst ner.</li>
