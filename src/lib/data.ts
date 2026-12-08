@@ -6,13 +6,23 @@ export type Subject = Tables<"subjects">;
 export type Block = Tables<"blocks">;
 export type AreaPlan = Tables<"area_plans">;
 export type Lesson = Tables<"lessons">;
+export type SchoolClass = Tables<"classes">;
+export type ClassRef = Pick<SchoolClass, "id" | "name">;
 
-export type AreaWithRefs = AreaPlan & { subject: Subject | null; block: Pick<Block, "id" | "title" | "color"> | null };
-export type LessonWithRefs = Lesson & { subject: Subject | null; area: Pick<AreaPlan, "id" | "title"> | null };
+export type AreaWithRefs = AreaPlan & { subject: Subject | null; block: Pick<Block, "id" | "title" | "color"> | null; classes: ClassRef[] };
+export type LessonWithRefs = Lesson & { subject: Subject | null; area: Pick<AreaPlan, "id" | "title"> | null; classes: ClassRef[] };
 export type BlockWithSubject = Block & { subject: Subject | null };
 
-const AREA_SELECT = "*, subject:subjects(*), block:blocks(id,title,color)";
-const LESSON_SELECT = "*, subject:subjects(*), area:area_plans(id,title)";
+const AREA_SELECT = "*, subject:subjects(*), block:blocks(id,title,color), classes(id,name)";
+const LESSON_SELECT = "*, subject:subjects(*), area:area_plans(id,title), classes(id,name)";
+
+/** Sorterar klassnamn naturligt: 7A, 7B, 9C, 10A. */
+export function sortClasses<T extends { name: string }>(list: T[]): T[] {
+  return [...list].sort((a, b) => a.name.localeCompare(b.name, "sv", { numeric: true }));
+}
+function withSortedClasses<T extends { classes?: ClassRef[] | null }>(row: T): T & { classes: ClassRef[] } {
+  return { ...row, classes: sortClasses(row.classes ?? []) };
+}
 
 export async function getProfile() {
   const { supabase, user } = await requireUser();
@@ -24,6 +34,13 @@ export async function getSubjects(): Promise<Subject[]> {
   const { supabase } = await requireUser();
   const { data } = await supabase.from("subjects").select("*").order("grade_span").order("name");
   return data ?? [];
+}
+
+/** Lärarens klasser i alla ämnen. */
+export async function getClasses(): Promise<SchoolClass[]> {
+  const { supabase } = await requireUser();
+  const { data } = await supabase.from("classes").select("*");
+  return sortClasses(data ?? []);
 }
 
 export async function getBlocks(): Promise<BlockWithSubject[]> {
@@ -43,13 +60,13 @@ export async function getAreas(filter?: { blockId?: string }): Promise<AreaWithR
   let q = supabase.from("area_plans").select(AREA_SELECT).order("start_date");
   if (filter?.blockId) q = q.eq("block_id", filter.blockId);
   const { data } = await q;
-  return (data as AreaWithRefs[] | null) ?? [];
+  return ((data ?? []) as unknown as AreaWithRefs[]).map(withSortedClasses);
 }
 
 export async function getArea(id: string) {
   const { supabase } = await requireUser();
   const { data } = await supabase.from("area_plans").select(AREA_SELECT).eq("id", id).maybeSingle();
-  return data as AreaWithRefs | null;
+  return data ? withSortedClasses(data as unknown as AreaWithRefs) : null;
 }
 
 export async function getLessons(filter: { from?: string; to?: string; areaId?: string; limit?: number } = {}) {
@@ -60,13 +77,13 @@ export async function getLessons(filter: { from?: string; to?: string; areaId?: 
   if (filter.areaId) q = q.eq("area_plan_id", filter.areaId);
   if (filter.limit) q = q.limit(filter.limit);
   const { data } = await q;
-  return (data as LessonWithRefs[] | null) ?? [];
+  return ((data ?? []) as unknown as LessonWithRefs[]).map(withSortedClasses);
 }
 
 export async function getLesson(id: string) {
   const { supabase } = await requireUser();
   const { data } = await supabase.from("lessons").select(LESSON_SELECT).eq("id", id).maybeSingle();
-  return data as LessonWithRefs | null;
+  return data ? withSortedClasses(data as unknown as LessonWithRefs) : null;
 }
 
 export async function countLessonsByArea() {

@@ -6,7 +6,7 @@ import { deleteArea } from "../../actions";
 import { AREA_STATUS, LESSON_STATUS, color } from "@/lib/constants";
 import { formatRange, formatTime, formatWeekday, isoWeek, todayISO } from "@/lib/dates";
 import { Badge, ButtonLink, Card, CardHeader, EmptyState, PageHeader, cn } from "@/components/ui";
-import { GradeTag, Prose, SubjectTag } from "@/components/bits";
+import { ClassTags, GradeTag, Prose, SubjectTag } from "@/components/bits";
 import { DeleteButton } from "@/components/action-buttons";
 import { LinkedSyllabus } from "@/components/linked-syllabus";
 
@@ -44,6 +44,7 @@ export default async function AreaPage({ params }: PageProps<"/omraden/[id]">) {
             <span>{formatRange(area.start_date, area.end_date)}</span>
             <SubjectTag subject={area.subject} />
             <GradeTag grade={area.grade} />
+            <ClassTags classes={area.classes} />
             <Badge className={status?.cls}>{status?.label}</Badge>
           </div>
         }

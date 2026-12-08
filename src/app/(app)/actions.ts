@@ -52,6 +52,7 @@ function criteriaRefs(fd: FormData): Json {
     });
 }
 function dbError(message: string) {
+  if (message.includes("classes_subject_id_name_key")) return "Klassen finns redan i det här ämnet.";
   if (message.includes("dates_valid")) return "Slutdatum kan inte vara före startdatum.";
   if (message.includes("duplicate key")) return "Det finns redan ett sådant ämne.";
   if (message.includes("row-level security")) return "Du har inte behörighet att spara det här.";
@@ -138,6 +139,60 @@ export async function deleteSubject(id: string) {
   revalidatePath("/", "layout");
 }
 
+// ---------- Klasser ----------
+
+/** Delar upp t.ex. "7A, 7B 9C" i ["7A", "7B", "9C"]. */
+function parseClassNames(input: string | null) {
+  if (!input) return [];
+  const names = input
+    .split(/[,;\s]+/)
+    .map((n) => n.trim().toUpperCase())
+    .filter((n) => n.length > 0 && n.length <= 40);
+  return [...new Set(names)].slice(0, 50);
+}
+
+export async function addClasses(subjectId: string, fd: FormData) {
+  const { supabase } = await requireUser();
+  const names = parseClassNames(str(fd, "names"));
+  if (!names.length) return;
+  await supabase
+    .from("classes")
+    .upsert(names.map((name) => ({ subject_id: subjectId, name })), { onConflict: "subject_id,name", ignoreDuplicates: true });
+  revalidatePath("/", "layout");
+}
+
+export async function deleteClass(id: string) {
+  const { supabase } = await requireUser();
+  await supabase.from("classes").delete().eq("id", id);
+  revalidatePath("/", "layout");
+}
+
+/** Sparar vilka klasser en lektion/områdesplanering gäller. Bara klasser i det valda ämnet godtas. */
+async function syncClasses(
+  supabase: Awaited<ReturnType<typeof requireUser>>["supabase"],
+  kind: "lesson" | "area",
+  ownerId: string,
+  subjectId: string | null,
+  requested: string[],
+) {
+  let valid: string[] = [];
+  if (subjectId && requested.length) {
+    const { data } = await supabase.from("classes").select("id").eq("subject_id", subjectId).in("id", requested.slice(0, 100));
+    valid = (data ?? []).map((c) => c.id);
+  }
+  if (kind === "lesson") {
+    await supabase.from("lesson_classes").delete().eq("lesson_id", ownerId);
+    if (valid.length) await supabase.from("lesson_classes").insert(valid.map((class_id) => ({ lesson_id: ownerId, class_id })));
+  } else {
+    await supabase.from("area_plan_classes").delete().eq("area_plan_id", ownerId);
+    if (valid.length) await supabase.from("area_plan_classes").insert(valid.map((class_id) => ({ area_plan_id: ownerId, class_id })));
+  }
+}
+
+function classIds(fd: FormData) {
+  return fd.getAll("class_ids").map(String).filter(Boolean);
+}
+
 // ---------- Block ----------
 
 export async function saveBlock(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -198,6 +253,7 @@ export async function saveArea(_prev: FormState, fd: FormData): Promise<FormStat
     ? await supabase.from("area_plans").update(row).eq("id", id).select("id").single()
     : await supabase.from("area_plans").insert(row).select("id").single();
   if (res.error) return { error: dbError(res.error.message) };
+  await syncClasses(supabase, "area", res.data.id, row.subject_id, classIds(fd));
   revalidatePath("/", "layout");
   redirect(`/omraden/${res.data.id}`);
 }
@@ -238,6 +294,7 @@ export async function saveLesson(_prev: FormState, fd: FormData): Promise<FormSt
     ? await supabase.from("lessons").update(row).eq("id", id).select("id").single()
     : await supabase.from("lessons").insert(row).select("id").single();
   if (res.error) return { error: dbError(res.error.message) };
+  await syncClasses(supabase, "lesson", res.data.id, row.subject_id, classIds(fd));
   revalidatePath("/", "layout");
   redirect(`/lektioner/${res.data.id}`);
 }
@@ -260,6 +317,10 @@ export async function duplicateLesson(id: string) {
     .insert({ ...rest, title: `${l.title} (kopia)`, status: "planerad", reflection: null })
     .select("id")
     .single();
+  if (data) {
+    const { data: links } = await supabase.from("lesson_classes").select("class_id").eq("lesson_id", id);
+    if (links?.length) await supabase.from("lesson_classes").insert(links.map((x) => ({ lesson_id: data.id, class_id: x.class_id })));
+  }
   revalidatePath("/", "layout");
   if (data) redirect(`/lektioner/${data.id}/redigera`);
 }
