@@ -24,18 +24,18 @@ export default async function SubjectsPage() {
             if (!list.length) return null;
             return (
               <Card key={span}>
-                <div className="border-b border-slate-100 px-5 py-3 text-sm font-semibold">{GRADE_SPAN_LABELS[span]}</div>
-                <ul className="divide-y divide-slate-100">
+                <div className="border-b border-slate-100 dark:border-slate-800 px-5 py-3 text-sm font-semibold">{GRADE_SPAN_LABELS[span]}</div>
+                <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                   {list.map((s) => (
                     <li key={s.id} className="flex flex-wrap items-center gap-4 px-5 py-3">
-                      <span className={cn("size-3 rounded-full", COLORS[s.color as keyof typeof COLORS]?.dot ?? "bg-slate-400")} />
+                      <span className={cn("size-3 rounded-full", COLORS[s.color as keyof typeof COLORS]?.dot ?? "bg-slate-400 dark:bg-slate-500")} />
                       <span className="min-w-32 font-medium">{s.name}</span>
                       <div className="flex gap-1.5">
                         {COLOR_KEYS.map((k) => (
                           <form key={k} action={updateSubjectColor.bind(null, s.id, k)}>
                             <button
                               title={COLORS[k].label}
-                              className={cn("block size-5 rounded-full ring-offset-1 transition hover:scale-110", COLORS[k].dot, s.color === k && "ring-2 ring-slate-900")}
+                              className={cn("block size-5 rounded-full ring-offset-1 dark:ring-offset-slate-900 transition hover:scale-110", COLORS[k].dot, s.color === k && "ring-2 ring-slate-900 dark:ring-slate-100")}
                             />
                           </form>
                         ))}
@@ -44,7 +44,7 @@ export default async function SubjectsPage() {
                         {s.skolverket_code && (
                           <Link
                             href={`/kursplaner/${s.skolverket_code}?stadium=${s.grade_span}`}
-                            className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                            className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200"
                           >
                             <LibraryBig className="size-4" /> Kursplan
                           </Link>

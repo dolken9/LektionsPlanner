@@ -10,14 +10,14 @@ export function DeleteButton({ action, label = "Ta bort" }: { action: () => Prom
   const [pending, start] = useTransition();
   if (!confirming) {
     return (
-      <Button variant="ghost" type="button" onClick={() => setConfirming(true)} className="text-rose-600 hover:bg-rose-50 hover:text-rose-700">
+      <Button variant="ghost" type="button" onClick={() => setConfirming(true)} className="text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-rose-700 dark:hover:text-rose-300">
         <Trash2 className="size-4" /> {label}
       </Button>
     );
   }
   return (
     <div className="flex items-center gap-2">
-      <span className="text-sm text-slate-600">Säker?</span>
+      <span className="text-sm text-slate-600 dark:text-slate-400">Säker?</span>
       <Button variant="danger" type="button" disabled={pending} onClick={() => start(() => action())}>
         {pending ? "Tar bort…" : "Ja, ta bort"}
       </Button>

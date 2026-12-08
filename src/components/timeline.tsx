@@ -42,11 +42,11 @@ export function Timeline({ start, end, rows }: { start: string; end: string; row
   return (
     <div className="overflow-x-auto">
       <div className="min-w-[720px]">
-        <div className="flex border-b border-slate-200 text-xs text-slate-500">
+        <div className="flex border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
           <div className="w-40 shrink-0" />
           <div className="relative flex flex-1">
             {ms.map((m) => (
-              <div key={m.iso} style={{ width: `${(m.days / total) * 100}%` }} className="border-l border-slate-100 px-1.5 py-2 capitalize">
+              <div key={m.iso} style={{ width: `${(m.days / total) * 100}%` }} className="border-l border-slate-100 dark:border-slate-800 px-1.5 py-2 capitalize">
                 {monthShort(m.iso).replace(".", "")}
               </div>
             ))}
@@ -57,12 +57,12 @@ export function Timeline({ start, end, rows }: { start: string; end: string; row
           const areas = row.items.filter((i) => i.kind === "area");
           const lanes = [blocks, ...packLanes(areas)].filter((l) => l.length);
           return (
-            <div key={row.key} className="flex border-b border-slate-100 last:border-0">
-              <div className="flex w-40 shrink-0 items-start py-3 pr-3 text-sm font-medium text-slate-700">{row.label}</div>
+            <div key={row.key} className="flex border-b border-slate-100 dark:border-slate-800 last:border-0">
+              <div className="flex w-40 shrink-0 items-start py-3 pr-3 text-sm font-medium text-slate-700 dark:text-slate-300">{row.label}</div>
               <div className="relative flex-1 py-2">
                 <div className="pointer-events-none absolute inset-0 flex">
                   {ms.map((m) => (
-                    <div key={m.iso} style={{ width: `${(m.days / total) * 100}%` }} className="border-l border-slate-100" />
+                    <div key={m.iso} style={{ width: `${(m.days / total) * 100}%` }} className="border-l border-slate-100 dark:border-slate-800" />
                   ))}
                 </div>
                 {showToday && <div className="absolute inset-y-0 z-10 w-px bg-rose-400" style={{ left: `${pct(today)}%` }} />}

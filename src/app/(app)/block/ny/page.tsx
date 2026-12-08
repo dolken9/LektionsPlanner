@@ -14,7 +14,7 @@ export default async function NewBlockPage({ searchParams }: PageProps<"/block/n
   const end = term.label.startsWith("HT") ? `${term.end.slice(0, 4)}-12-20` : `${term.end.slice(0, 4)}-06-10`;
   return (
     <>
-      <PageHeader breadcrumb={<Link href="/block" className="hover:text-slate-700">← Blockplanering</Link>} title="Nytt block" />
+      <PageHeader breadcrumb={<Link href="/block" className="hover:text-slate-700 dark:hover:text-slate-300">← Blockplanering</Link>} title="Nytt block" />
       <BlockForm subjects={subjects} defaults={{ start, end }} />
     </>
   );

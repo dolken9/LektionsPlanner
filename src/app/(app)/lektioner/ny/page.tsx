@@ -14,7 +14,7 @@ export default async function NewLessonPage({ searchParams }: PageProps<"/lektio
   return (
     <>
       <PageHeader
-        breadcrumb={<Link href="/lektioner" className="hover:text-slate-700">← Lektioner</Link>}
+        breadcrumb={<Link href="/lektioner" className="hover:text-slate-700 dark:hover:text-slate-300">← Lektioner</Link>}
         title="Ny lektion"
       />
       <LessonForm subjects={subjects} areas={areas} defaults={{ date, areaId }} />

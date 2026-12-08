@@ -9,7 +9,7 @@ export default function AuthErrorPage() {
       <div className="max-w-md text-center">
         <div className="mb-8 flex justify-center"><Logo /></div>
         <h1 className="text-2xl font-semibold">Inloggningen gick inte igenom</h1>
-        <p className="mt-2 text-slate-500">
+        <p className="mt-2 text-slate-500 dark:text-slate-400">
           Länken kan ha gått ut eller redan använts. Försök logga in igen – eller begär ett nytt bekräftelsemejl genom att registrera dig på nytt.
         </p>
         <ButtonLink href="/logga-in" className="mt-6">Till inloggningen</ButtonLink>

@@ -18,11 +18,11 @@ export function SettingsForm({ fullName, school, spans }: { fullName: string; sc
         </Field>
       </div>
       <fieldset>
-        <legend className="mb-1.5 text-sm font-medium text-slate-700">Stadier</legend>
+        <legend className="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">Stadier</legend>
         <div className="flex flex-wrap gap-4">
           {GRADE_SPANS.map((s) => (
             <label key={s} className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="grade_spans" value={s} defaultChecked={spans.includes(s)} className="size-4 rounded border-slate-300 text-indigo-600" />
+              <input type="checkbox" name="grade_spans" value={s} defaultChecked={spans.includes(s)} className="size-4 rounded border-slate-300 dark:border-slate-700 text-indigo-600 dark:text-indigo-400" />
               {GRADE_SPAN_LABELS[s]}
             </label>
           ))}

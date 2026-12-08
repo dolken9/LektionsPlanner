@@ -17,7 +17,7 @@ export function SubjectTag({ subject, className }: { subject: SubjectLike; class
 export function GradeTag({ grade }: { grade: number | null }) {
   const l = gradeLabel(grade);
   if (!l) return null;
-  return <span className="inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">{l}</span>;
+  return <span className="inline-flex rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-400">{l}</span>;
 }
 
 export function ColorDot({ colorKey, className }: { colorKey: string; className?: string }) {
@@ -26,6 +26,6 @@ export function ColorDot({ colorKey, className }: { colorKey: string; className?
 
 /** Visar text med radbrytningar bevarade. */
 export function Prose({ text, empty = "—" }: { text: string | null | undefined; empty?: string }) {
-  if (!text) return <p className="text-sm text-slate-400">{empty}</p>;
-  return <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">{text}</p>;
+  if (!text) return <p className="text-sm text-slate-400 dark:text-slate-500">{empty}</p>;
+  return <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-300">{text}</p>;
 }

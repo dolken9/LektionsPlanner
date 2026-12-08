@@ -15,7 +15,7 @@ export default async function NewAreaPage({ searchParams }: PageProps<"/omraden/
   return (
     <>
       <PageHeader
-        breadcrumb={<Link href={block ? `/block/${block.id}` : "/omraden"} className="hover:text-slate-700">← {block ? block.title : "Områdesplaneringar"}</Link>}
+        breadcrumb={<Link href={block ? `/block/${block.id}` : "/omraden"} className="hover:text-slate-700 dark:hover:text-slate-300">← {block ? block.title : "Områdesplaneringar"}</Link>}
         title="Ny områdesplanering"
       />
       <AreaForm

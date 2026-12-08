@@ -31,11 +31,11 @@ export default async function AreaPage({ params }: PageProps<"/omraden/[id]">) {
       <PageHeader
         breadcrumb={
           area.block ? (
-            <Link href={`/block/${area.block.id}`} className="inline-flex items-center gap-1 hover:text-slate-700">
+            <Link href={`/block/${area.block.id}`} className="inline-flex items-center gap-1 hover:text-slate-700 dark:hover:text-slate-300">
               <Layers className="size-3.5" /> {area.block.title}
             </Link>
           ) : (
-            <Link href="/omraden" className="hover:text-slate-700">← Områdesplaneringar</Link>
+            <Link href="/omraden" className="hover:text-slate-700 dark:hover:text-slate-300">← Områdesplaneringar</Link>
           )
         }
         title={area.title}
@@ -74,7 +74,7 @@ export default async function AreaPage({ params }: PageProps<"/omraden/[id]">) {
                 <div className="space-y-5">
                   {[...weeks.entries()].map(([w, list]) => (
                     <div key={w}>
-                      <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Vecka {w}</div>
+                      <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Vecka {w}</div>
                       <ol className="space-y-2">
                         {list.map((l) => {
                           const s = LESSON_STATUS[l.status as keyof typeof LESSON_STATUS];
@@ -83,14 +83,14 @@ export default async function AreaPage({ params }: PageProps<"/omraden/[id]">) {
                               <Link
                                 href={`/lektioner/${l.id}`}
                                 className={cn(
-                                  "flex items-center gap-3 rounded-xl px-3 py-2.5 ring-1 ring-slate-200 transition hover:ring-indigo-300",
-                                  l.lesson_date === today && "bg-indigo-50/60",
+                                  "flex items-center gap-3 rounded-xl px-3 py-2.5 ring-1 ring-slate-200 dark:ring-slate-800 transition hover:ring-indigo-300 dark:hover:ring-indigo-500/50",
+                                  l.lesson_date === today && "bg-indigo-50/60 dark:bg-indigo-500/10",
                                 )}
                               >
                                 <span className={`h-8 w-1 shrink-0 rounded-full ${color(l.subject?.color ?? area.subject?.color).bar}`} />
                                 <div className="min-w-0 flex-1">
                                   <div className="truncate text-sm font-medium">{l.title}</div>
-                                  <div className="text-xs text-slate-500">
+                                  <div className="text-xs text-slate-500 dark:text-slate-400">
                                     {formatWeekday(l.lesson_date)}
                                     {l.start_time ? ` · ${formatTime(l.start_time)}` : ""}
                                   </div>
@@ -128,8 +128,8 @@ export default async function AreaPage({ params }: PageProps<"/omraden/[id]">) {
         </div>
       </div>
 
-      <div className="mt-10 flex items-center justify-between border-t border-slate-200 pt-6">
-        <p className="text-xs text-slate-400">Lektionerna finns kvar om områdesplaneringen tas bort.</p>
+      <div className="mt-10 flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-6">
+        <p className="text-xs text-slate-400 dark:text-slate-500">Lektionerna finns kvar om områdesplaneringen tas bort.</p>
         <DeleteButton action={deleteArea.bind(null, area.id)} label="Ta bort områdesplaneringen" />
       </div>
     </>

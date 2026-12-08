@@ -12,7 +12,7 @@ export default async function EditAreaPage({ params }: PageProps<"/omraden/[id]/
   if (!area) notFound();
   return (
     <>
-      <PageHeader breadcrumb={<Link href={`/omraden/${id}`} className="hover:text-slate-700">← {area.title}</Link>} title="Redigera områdesplanering" />
+      <PageHeader breadcrumb={<Link href={`/omraden/${id}`} className="hover:text-slate-700 dark:hover:text-slate-300">← {area.title}</Link>} title="Redigera områdesplanering" />
       <AreaForm area={area} subjects={subjects} blocks={blocks} />
     </>
   );

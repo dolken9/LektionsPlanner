@@ -47,7 +47,7 @@ export function OnboardingForm({
 
       <Card className="p-6">
         <h2 className="mb-1 font-semibold">2. Vilka stadier undervisar du på?</h2>
-        <p className="mb-4 text-sm text-slate-500">Välj ett eller flera.</p>
+        <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">Välj ett eller flera.</p>
         <div className="grid gap-3 sm:grid-cols-3">
           {GRADE_SPANS.map((s) => {
             const on = spans.includes(s);
@@ -56,13 +56,13 @@ export function OnboardingForm({
                 key={s}
                 className={cn(
                   "relative cursor-pointer rounded-xl p-4 ring-1 transition",
-                  on ? "bg-indigo-50 ring-2 ring-indigo-500" : "ring-slate-200 hover:ring-slate-300",
+                  on ? "bg-indigo-50 dark:bg-indigo-500/15 ring-2 ring-indigo-500" : "ring-slate-200 dark:ring-slate-800 hover:ring-slate-300 dark:hover:ring-slate-700",
                 )}
               >
                 <input type="checkbox" name="grade_spans" value={s} checked={on} onChange={() => toggleSpan(s)} className="sr-only" />
                 <div className="text-lg font-semibold">{s.replace("-", "–")}</div>
-                <div className="text-sm text-slate-500">{GRADE_SPAN_LABELS[s].split(" (")[0]}</div>
-                {on && <Check className="absolute top-3 right-3 size-4 text-indigo-600" />}
+                <div className="text-sm text-slate-500 dark:text-slate-400">{GRADE_SPAN_LABELS[s].split(" (")[0]}</div>
+                {on && <Check className="absolute top-3 right-3 size-4 text-indigo-600 dark:text-indigo-400" />}
               </label>
             );
           })}
@@ -71,12 +71,12 @@ export function OnboardingForm({
 
       <Card className="p-6">
         <h2 className="mb-1 font-semibold">3. Vilka ämnen undervisar du i?</h2>
-        <p className="mb-4 text-sm text-slate-500">Ämnena kommer från Skolverkets kursplaner för grundskolan.</p>
-        {spans.length === 0 && <p className="text-sm text-slate-500">Välj ett stadium ovan först.</p>}
+        <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">Ämnena kommer från Skolverkets kursplaner för grundskolan.</p>
+        {spans.length === 0 && <p className="text-sm text-slate-500 dark:text-slate-400">Välj ett stadium ovan först.</p>}
         <div className="space-y-6">
           {GRADE_SPANS.filter((s) => spans.includes(s)).map((span) => (
             <div key={span}>
-              <div className="mb-2 text-sm font-medium text-slate-700">{GRADE_SPAN_LABELS[span]}</div>
+              <div className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-300">{GRADE_SPAN_LABELS[span]}</div>
               <div className="flex flex-wrap gap-2">
                 {SKOLVERKET_SUBJECTS.map((subj) => {
                   const key = `${subj.code}|${span}`;
@@ -86,7 +86,7 @@ export function OnboardingForm({
                       key={key}
                       className={cn(
                         "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ring-1 transition select-none",
-                        on ? "bg-indigo-600 text-white ring-indigo-600" : "bg-white text-slate-700 ring-slate-200 hover:ring-slate-300",
+                        on ? "bg-indigo-600 text-white ring-indigo-600" : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 ring-slate-200 dark:ring-slate-800 hover:ring-slate-300 dark:hover:ring-slate-700",
                       )}
                     >
                       <input type="checkbox" name="subjects" value={key} checked={on} onChange={() => toggleSubject(key)} className="sr-only" />

@@ -19,7 +19,7 @@ export default async function BlockPage({ params }: PageProps<"/block/[id]">) {
   return (
     <>
       <PageHeader
-        breadcrumb={<Link href="/block" className="hover:text-slate-700">← Blockplanering</Link>}
+        breadcrumb={<Link href="/block" className="hover:text-slate-700 dark:hover:text-slate-300">← Blockplanering</Link>}
         title={
           <span className="flex items-center gap-3">
             <ColorDot colorKey={block.color} className="size-3.5" /> {block.title}
@@ -28,7 +28,7 @@ export default async function BlockPage({ params }: PageProps<"/block/[id]">) {
         description={
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span>{formatRange(block.start_date, block.end_date)}</span>
-            <span className="text-slate-300">·</span>
+            <span className="text-slate-300 dark:text-slate-600">·</span>
             <span>{terms}</span>
             <SubjectTag subject={block.subject} />
             <GradeTag grade={block.grade} />
@@ -57,7 +57,7 @@ export default async function BlockPage({ params }: PageProps<"/block/[id]">) {
             rows={[
               {
                 key: "areas",
-                label: <span className="text-slate-500">Områden</span>,
+                label: <span className="text-slate-500 dark:text-slate-400">Områden</span>,
                 items: areas.map((a) => ({ id: a.id, href: `/omraden/${a.id}`, title: a.title, start: a.start_date, end: a.end_date, color: block.color, kind: "area" as const })),
               },
             ]}
@@ -65,7 +65,7 @@ export default async function BlockPage({ params }: PageProps<"/block/[id]">) {
         </Card>
       )}
 
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400">Områdesplaneringar i blocket</h2>
+      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Områdesplaneringar i blocket</h2>
       {areas.length === 0 ? (
         <EmptyState
           icon={<CalendarRange className="size-5" />}
@@ -79,8 +79,8 @@ export default async function BlockPage({ params }: PageProps<"/block/[id]">) {
         </div>
       )}
 
-      <div className="mt-10 flex items-center justify-between border-t border-slate-200 pt-6">
-        <p className="text-xs text-slate-400">Områdesplaneringarna blir fristående om blocket tas bort.</p>
+      <div className="mt-10 flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-6">
+        <p className="text-xs text-slate-400 dark:text-slate-500">Områdesplaneringarna blir fristående om blocket tas bort.</p>
         <DeleteButton action={deleteBlock.bind(null, block.id)} label="Ta bort blocket" />
       </div>
     </>

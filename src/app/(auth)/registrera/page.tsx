@@ -9,7 +9,7 @@ export default function SignUpPage() {
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Skapa ditt konto</h1>
-      <p className="mt-1 text-slate-500">Kom igång på en minut. Dina planeringar är bara dina.</p>
+      <p className="mt-1 text-slate-500 dark:text-slate-400">Kom igång på en minut. Dina planeringar är bara dina.</p>
       <div className="mt-8">
         {MICROSOFT_LOGIN_ENABLED && (
           <>
@@ -19,9 +19,9 @@ export default function SignUpPage() {
         )}
         <SignUpForm />
       </div>
-      <p className="mt-8 text-sm text-slate-500">
+      <p className="mt-8 text-sm text-slate-500 dark:text-slate-400">
         Har du redan ett konto?{" "}
-        <Link href="/logga-in" className="font-medium text-indigo-600 hover:text-indigo-500">
+        <Link href="/logga-in" className="font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400">
           Logga in
         </Link>
       </p>

@@ -20,7 +20,7 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
     <>
       <PageHeader
         breadcrumb={
-          <Link href={`/lektioner?vecka=${startOfWeek(lesson.lesson_date)}`} className="hover:text-slate-700">
+          <Link href={`/lektioner?vecka=${startOfWeek(lesson.lesson_date)}`} className="hover:text-slate-700 dark:hover:text-slate-300">
             ← Vecka {isoWeek(lesson.lesson_date)}
           </Link>
         }
@@ -60,10 +60,10 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
       {lesson.area && (
         <Link
           href={`/omraden/${lesson.area.id}`}
-          className="mb-6 flex items-center gap-3 rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-slate-200 transition hover:ring-indigo-300"
+          className="mb-6 flex items-center gap-3 rounded-xl bg-white dark:bg-slate-900 px-4 py-3 text-sm ring-1 ring-slate-200 dark:ring-slate-800 transition hover:ring-indigo-300 dark:hover:ring-indigo-500/50"
         >
-          <CalendarRange className="size-4 text-indigo-600" />
-          <span className="text-slate-500">Del av områdesplaneringen</span>
+          <CalendarRange className="size-4 text-indigo-600 dark:text-indigo-400" />
+          <span className="text-slate-500 dark:text-slate-400">Del av områdesplaneringen</span>
           <span className="font-medium">{lesson.area.title}</span>
         </Link>
       )}
@@ -103,7 +103,7 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
         </div>
       </div>
 
-      <div className="mt-10 flex justify-end border-t border-slate-200 pt-6">
+      <div className="mt-10 flex justify-end border-t border-slate-200 dark:border-slate-800 pt-6">
         <DeleteButton action={deleteLesson.bind(null, lesson.id)} label="Ta bort lektionen" />
       </div>
     </>

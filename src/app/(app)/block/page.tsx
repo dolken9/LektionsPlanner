@@ -19,7 +19,7 @@ export default async function BlocksPage({ searchParams }: PageProps<"/block">) 
   const rows: TimelineRow[] = inYear.map((b) => ({
     key: b.id,
     label: (
-      <Link href={`/block/${b.id}`} className="flex min-w-0 items-center gap-2 hover:text-indigo-700">
+      <Link href={`/block/${b.id}`} className="flex min-w-0 items-center gap-2 hover:text-indigo-700 dark:hover:text-indigo-300">
         <ColorDot colorKey={b.color} className="shrink-0" />
         <span className="truncate">{b.title}</span>
       </Link>
@@ -35,7 +35,7 @@ export default async function BlocksPage({ searchParams }: PageProps<"/block">) 
   if (standalone.length) {
     rows.push({
       key: "fristaende",
-      label: <span className="text-slate-500">Fristående områden</span>,
+      label: <span className="text-slate-500 dark:text-slate-400">Fristående områden</span>,
       items: standalone.map((a) => ({ id: a.id, href: `/omraden/${a.id}`, title: a.title, start: a.start_date, end: a.end_date, color: a.subject?.color ?? "slate", kind: "area" as const })),
     });
   }
@@ -61,7 +61,7 @@ export default async function BlocksPage({ searchParams }: PageProps<"/block">) 
           </Link>
         </div>
         <div className="text-lg font-semibold">
-          Läsåret {sy.label} <span className="text-sm font-normal text-slate-500">· {ht.label} och {vt.label}</span>
+          Läsåret {sy.label} <span className="text-sm font-normal text-slate-500 dark:text-slate-400">· {ht.label} och {vt.label}</span>
         </div>
       </div>
 
@@ -84,16 +84,16 @@ export default async function BlocksPage({ searchParams }: PageProps<"/block">) 
             const n = areas.filter((a) => a.block_id === b.id).length;
             const terms = new Set([termOf(b.start_date).label, termOf(b.end_date).label]);
             return (
-              <Link key={b.id} href={`/block/${b.id}`} className="group rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md hover:ring-indigo-300">
+              <Link key={b.id} href={`/block/${b.id}`} className="group rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-800 transition hover:shadow-md hover:ring-indigo-300 dark:hover:ring-indigo-500/50">
                 <div className="flex items-center gap-2">
                   <ColorDot colorKey={b.color} />
-                  <h3 className="font-semibold group-hover:text-indigo-700">{b.title}</h3>
+                  <h3 className="font-semibold group-hover:text-indigo-700 dark:group-hover:text-indigo-300">{b.title}</h3>
                 </div>
-                <div className="mt-1 text-sm text-slate-500">{formatRange(b.start_date, b.end_date)} · {[...terms].join(" – ")}</div>
+                <div className="mt-1 text-sm text-slate-500 dark:text-slate-400">{formatRange(b.start_date, b.end_date)} · {[...terms].join(" – ")}</div>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <SubjectTag subject={b.subject} />
                   <GradeTag grade={b.grade} />
-                  <span className="ml-auto text-xs text-slate-400">{n} områden</span>
+                  <span className="ml-auto text-xs text-slate-400 dark:text-slate-500">{n} områden</span>
                 </div>
               </Link>
             );

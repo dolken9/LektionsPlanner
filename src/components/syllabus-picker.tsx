@@ -90,9 +90,9 @@ export function SyllabusPicker({
 
   if (!code) {
     return (
-      <div className="rounded-xl bg-slate-50 p-5 text-sm text-slate-500 ring-1 ring-inset ring-slate-200">
+      <div className="rounded-xl bg-slate-50 dark:bg-slate-800/40 p-5 text-sm text-slate-500 dark:text-slate-400 ring-1 ring-inset ring-slate-200 dark:ring-slate-800">
         {hidden}
-        <div className="flex items-center gap-2 font-medium text-slate-700">
+        <div className="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-300">
           <LibraryBig className="size-4" /> Kursplan från Skolverket
         </div>
         <p className="mt-1">Välj ett ämne ovan så visas centralt innehåll och betygskriterier här.</p>
@@ -107,15 +107,15 @@ export function SyllabusPicker({
   ];
 
   return (
-    <div className="overflow-hidden rounded-xl ring-1 ring-slate-200">
+    <div className="overflow-hidden rounded-xl ring-1 ring-slate-200 dark:ring-slate-800">
       {hidden}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
-        <div className="flex items-center gap-2 text-sm font-medium text-slate-700">
-          <LibraryBig className="size-4 text-indigo-600" />
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-4 py-3">
+        <div className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+          <LibraryBig className="size-4 text-indigo-600 dark:text-indigo-400" />
           {data ? `Kursplan i ${data.name.toLowerCase()}` : "Kursplan"}
-          {span && <span className="text-slate-400">· {span.replace("-", "–")}</span>}
+          {span && <span className="text-slate-400 dark:text-slate-500">· {span.replace("-", "–")}</span>}
         </div>
-        <div className="flex gap-1 rounded-lg bg-white p-1 ring-1 ring-slate-200">
+        <div className="flex gap-1 rounded-lg bg-white dark:bg-slate-900 p-1 ring-1 ring-slate-200 dark:ring-slate-800">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -123,7 +123,7 @@ export function SyllabusPicker({
               onClick={() => setTab(t.id)}
               className={cn(
                 "rounded-md px-2.5 py-1 text-xs font-medium transition",
-                tab === t.id ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100",
+                tab === t.id ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800",
               )}
             >
               {t.label}
@@ -135,22 +135,22 @@ export function SyllabusPicker({
 
       <div className="max-h-[28rem] overflow-y-auto p-4 text-sm">
         {loading && (
-          <div className="flex items-center gap-2 text-slate-500">
+          <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
             <Loader2 className="size-4 animate-spin" /> Hämtar från Skolverket…
           </div>
         )}
-        {error && <p className="text-rose-700">{error}</p>}
+        {error && <p className="text-rose-700 dark:text-rose-300">{error}</p>}
 
         {data && tab === "content" && (
           <div className="space-y-5">
-            <p className="text-xs text-slate-500">Klicka på det centrala innehåll som planeringen tar upp.</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Klicka på det centrala innehåll som planeringen tar upp.</p>
             {years.map((y) => (
               <div key={y.year}>
-                <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{y.title}</div>
+                <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">{y.title}</div>
                 <div className="space-y-4">
                   {y.sections.map((s) => (
                     <div key={s.heading}>
-                      <div className="mb-1.5 font-medium text-slate-800">{s.heading}</div>
+                      <div className="mb-1.5 font-medium text-slate-800 dark:text-slate-200">{s.heading}</div>
                       <ul className="space-y-1">
                         {s.items.map((item) => {
                           const on = hasContent(s.heading, item);
@@ -161,13 +161,13 @@ export function SyllabusPicker({
                                 onClick={() => toggleContent(s.heading, item)}
                                 className={cn(
                                   "flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition",
-                                  on ? "bg-indigo-50 text-indigo-900 ring-1 ring-indigo-200" : "hover:bg-slate-50",
+                                  on ? "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-900 dark:text-indigo-200 ring-1 ring-indigo-200 dark:ring-indigo-500/30" : "hover:bg-slate-50 dark:hover:bg-slate-800/40",
                                 )}
                               >
                                 <span
                                   className={cn(
                                     "mt-0.5 grid size-4 shrink-0 place-items-center rounded border",
-                                    on ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 bg-white",
+                                    on ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900",
                                   )}
                                 >
                                   {on && <Check className="size-3" />}
@@ -183,13 +183,13 @@ export function SyllabusPicker({
                 </div>
               </div>
             ))}
-            {years.length === 0 && <p className="text-slate-500">Inget centralt innehåll hittades för stadiet.</p>}
+            {years.length === 0 && <p className="text-slate-500 dark:text-slate-400">Inget centralt innehåll hittades för stadiet.</p>}
           </div>
         )}
 
         {data && tab === "criteria" && (
           <div className="space-y-6">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Varje rad är en förmåga. Klicka på en rad för att koppla den – E, C och A visas sida vid sida.
             </p>
             {critYears.map((y) => {
@@ -197,7 +197,7 @@ export function SyllabusPicker({
               const rows = Math.max(0, ...levels.map((g) => g.paragraphs.length));
               return (
                 <div key={y.year}>
-                  <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
                     {levels[0]?.grade === "G" ? `Godtagbara kunskaper i slutet av åk ${y.year}` : `Betygskriterier i slutet av åk ${y.year}`}
                   </div>
                   <div className="space-y-2">
@@ -216,18 +216,18 @@ export function SyllabusPicker({
                           className={cn(
                             "grid w-full gap-3 rounded-lg p-3 text-left ring-1 transition",
                             levels.length > 1 ? "md:grid-cols-3" : "",
-                            on ? "bg-indigo-50 ring-indigo-300" : "ring-slate-200 hover:bg-slate-50",
+                            on ? "bg-indigo-50 dark:bg-indigo-500/15 ring-indigo-300 dark:ring-indigo-500/50" : "ring-slate-200 dark:ring-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40",
                           )}
                         >
                           {levels.map((g) => (
                             <div key={g.grade}>
                               {g.grade !== "G" && (
-                                <div className={cn("mb-1 text-xs font-semibold", on ? "text-indigo-700" : "text-slate-500")}>
+                                <div className={cn("mb-1 text-xs font-semibold", on ? "text-indigo-700 dark:text-indigo-300" : "text-slate-500 dark:text-slate-400")}>
                                   {g.grade}
                                 </div>
                               )}
                               <div
-                                className="prose-sv text-[13px] leading-relaxed text-slate-700 [&_p]:mb-0"
+                                className="prose-sv text-[13px] leading-relaxed text-slate-700 dark:text-slate-300 [&_p]:mb-0"
                                 dangerouslySetInnerHTML={{ __html: g.paragraphs[i] ?? "" }}
                               />
                             </div>
@@ -243,15 +243,15 @@ export function SyllabusPicker({
         )}
 
         {data && tab === "purpose" && (
-          <div className="prose-sv text-slate-700" dangerouslySetInnerHTML={{ __html: data.purposeHtml }} />
+          <div className="prose-sv text-slate-700 dark:text-slate-300" dangerouslySetInnerHTML={{ __html: data.purposeHtml }} />
         )}
       </div>
       {data && (
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/60 px-4 py-2 text-xs text-slate-500">
+        <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30 px-4 py-2 text-xs text-slate-500 dark:text-slate-400">
           <span className="flex items-center gap-1.5">
             <BookOpenCheck className="size-3.5" /> Källa: Skolverket
           </span>
-          <a href={`/kursplaner/${data.code}${span ? `?stadium=${span}` : ""}`} target="_blank" className="inline-flex items-center gap-1 hover:text-indigo-600">
+          <a href={`/kursplaner/${data.code}${span ? `?stadium=${span}` : ""}`} target="_blank" className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
             Öppna hela kursplanen <ExternalLink className="size-3" />
           </a>
         </div>
