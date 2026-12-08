@@ -3,21 +3,23 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { saveLesson, type FormState } from "@/app/(app)/actions";
-import type { AreaPlan, Lesson, Subject } from "@/lib/data";
+import type { AreaPlan, ClassRef, Lesson, SchoolClass, Subject } from "@/lib/data";
 import { LESSON_STATUS, type CentralContentRef, type CriteriaRef, type GradeSpan } from "@/lib/constants";
 import { Alert, Button, Card, Field, Input, Select, Textarea, buttonClass } from "@/components/ui";
 import { SyllabusPicker } from "@/components/syllabus-picker";
-import { FormSection, SubjectSelect } from "./shared";
+import { ClassPicker, FormSection, SubjectSelect } from "./shared";
 
 export function LessonForm({
   lesson,
   subjects,
+  classes,
   areas,
   defaults,
 }: {
-  lesson?: Lesson;
+  lesson?: Lesson & { classes?: ClassRef[] };
   subjects: Subject[];
-  areas: Pick<AreaPlan, "id" | "title" | "subject_id" | "central_content">[];
+  classes: SchoolClass[];
+  areas: (Pick<AreaPlan, "id" | "title" | "subject_id" | "central_content"> & { classes?: ClassRef[] })[];
   defaults?: { areaId?: string; date?: string; subjectId?: string };
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveLesson, undefined);
@@ -26,6 +28,9 @@ export function LessonForm({
   const [subjectId, setSubjectId] = useState(
     lesson?.subject_id ?? defaults?.subjectId ?? areas.find((a) => a.id === initialArea)?.subject_id ?? "",
   );
+  const [classIds, setClassIds] = useState<string[]>(
+    lesson ? (lesson.classes ?? []).map((c) => c.id) : (areas.find((a) => a.id === initialArea)?.classes ?? []).map((c) => c.id),
+  );
   const subject = subjects.find((s) => s.id === subjectId);
   const span = (subject?.grade_span as GradeSpan) ?? null;
   const sameSubject = subjectId === (lesson?.subject_id ?? "");
@@ -33,7 +38,14 @@ export function LessonForm({
   const onAreaChange = (id: string) => {
     setAreaId(id);
     const a = areas.find((x) => x.id === id);
-    if (a?.subject_id) setSubjectId(a.subject_id);
+    if (a?.subject_id) changeSubject(a.subject_id);
+    if (a?.classes?.length) setClassIds(a.classes.map((c) => c.id));
+  };
+
+  /** Klasser hör till ett ämne, så byter man ämne behålls bara klasser som finns i det nya. */
+  const changeSubject = (id: string) => {
+    setSubjectId(id);
+    setClassIds((cur) => cur.filter((cid) => classes.some((c) => c.id === cid && c.subject_id === id)));
   };
 
   const visibleAreas = subjectId ? areas.filter((a) => !a.subject_id || a.subject_id === subjectId || a.id === areaId) : areas;
@@ -56,9 +68,12 @@ export function LessonForm({
               </Select>
             </Field>
             <Field label="Ämne" htmlFor="subject_id">
-              <SubjectSelect subjects={subjects} value={subjectId} onChange={setSubjectId} />
+              <SubjectSelect subjects={subjects} value={subjectId} onChange={changeSubject} />
             </Field>
           </div>
+          <Field label="Klasser" hint="Vilka klasser lektionen är för. Du kan välja flera.">
+            <ClassPicker classes={classes} subjectId={subjectId} selected={classIds} onChange={setClassIds} />
+          </Field>
           <div className="grid gap-4 sm:grid-cols-4">
             <Field label="Datum" htmlFor="lesson_date" className="sm:col-span-2">
               <Input id="lesson_date" name="lesson_date" type="date" required defaultValue={lesson?.lesson_date ?? defaults?.date} />

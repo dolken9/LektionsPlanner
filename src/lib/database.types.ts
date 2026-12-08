@@ -35,6 +35,24 @@ export type Database = {
         Update: {id?: string; user_id?: string; area_plan_id?: string | null; subject_id?: string | null; title?: string; lesson_date?: string; start_time?: string | null; duration_minutes?: number | null; goals?: string | null; content?: string | null; materials?: string | null; homework?: string | null; notes?: string | null; reflection?: string | null; central_content?: Json; grading_criteria?: Json; status?: string; created_at?: string; updated_at?: string }
         Relationships: [{ foreignKeyName: "lessons_area_plan_id_fkey"; columns: ["area_plan_id"]; isOneToOne: false; referencedRelation: "area_plans"; referencedColumns: ["id"] }, { foreignKeyName: "lessons_subject_id_fkey"; columns: ["subject_id"]; isOneToOne: false; referencedRelation: "subjects"; referencedColumns: ["id"] }]
       }
+      classes: {
+        Row: {id: string; user_id: string; subject_id: string; name: string; created_at: string }
+        Insert: {id?: string; user_id?: string; subject_id: string; name: string; created_at?: string }
+        Update: {id?: string; user_id?: string; subject_id?: string; name?: string; created_at?: string }
+        Relationships: [{ foreignKeyName: "classes_subject_id_fkey"; columns: ["subject_id"]; isOneToOne: false; referencedRelation: "subjects"; referencedColumns: ["id"] }]
+      }
+      lesson_classes: {
+        Row: {lesson_id: string; class_id: string; user_id: string }
+        Insert: {lesson_id: string; class_id: string; user_id?: string }
+        Update: {lesson_id?: string; class_id?: string; user_id?: string }
+        Relationships: [{ foreignKeyName: "lesson_classes_lesson_id_fkey"; columns: ["lesson_id"]; isOneToOne: false; referencedRelation: "lessons"; referencedColumns: ["id"] }, { foreignKeyName: "lesson_classes_class_id_fkey"; columns: ["class_id"]; isOneToOne: false; referencedRelation: "classes"; referencedColumns: ["id"] }]
+      }
+      area_plan_classes: {
+        Row: {area_plan_id: string; class_id: string; user_id: string }
+        Insert: {area_plan_id: string; class_id: string; user_id?: string }
+        Update: {area_plan_id?: string; class_id?: string; user_id?: string }
+        Relationships: [{ foreignKeyName: "area_plan_classes_area_plan_id_fkey"; columns: ["area_plan_id"]; isOneToOne: false; referencedRelation: "area_plans"; referencedColumns: ["id"] }, { foreignKeyName: "area_plan_classes_class_id_fkey"; columns: ["class_id"]; isOneToOne: false; referencedRelation: "classes"; referencedColumns: ["id"] }]
+      }
       achievements: {
         Row: {user_id: string; key: string; earned_at: string; seen_at: string | null }
         Insert: {user_id?: string; key: string; earned_at?: string; seen_at?: string | null }

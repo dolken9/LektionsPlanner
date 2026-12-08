@@ -25,6 +25,7 @@ export function LessonCard({ lesson, compact = false }: { lesson: LessonWithRefs
           </span>
         )}
         {lesson.subject && <span className="truncate">{lesson.subject.name}</span>}
+        {lesson.classes?.length > 0 && <span className="shrink-0 font-semibold text-slate-600 dark:text-slate-300">{lesson.classes.map((c) => c.name).join(", ")}</span>}
       </div>
       <div className={cn("mt-0.5 text-sm font-medium text-slate-900 dark:text-slate-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-300", compact ? "line-clamp-2" : "", lesson.status === "installd" && "line-through")}>
         {lesson.title}

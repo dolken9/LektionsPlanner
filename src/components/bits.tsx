@@ -14,6 +14,19 @@ export function SubjectTag({ subject, className }: { subject: SubjectLike; class
   );
 }
 
+export function ClassTags({ classes, className }: { classes: { id: string; name: string }[] | null | undefined; className?: string }) {
+  if (!classes?.length) return null;
+  return (
+    <span className={cn("inline-flex flex-wrap items-center gap-1", className)}>
+      {classes.map((c) => (
+        <span key={c.id} className="inline-flex rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+          {c.name}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function GradeTag({ grade }: { grade: number | null }) {
   const l = gradeLabel(grade);
   if (!l) return null;

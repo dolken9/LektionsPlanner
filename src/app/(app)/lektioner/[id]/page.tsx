@@ -6,7 +6,7 @@ import { deleteLesson, duplicateLesson, setLessonStatus } from "../../actions";
 import { LESSON_STATUS } from "@/lib/constants";
 import { formatTime, formatWeekday, isoWeek, startOfWeek } from "@/lib/dates";
 import { Badge, ButtonLink, Card, CardHeader, PageHeader } from "@/components/ui";
-import { Prose, SubjectTag } from "@/components/bits";
+import { ClassTags, Prose, SubjectTag } from "@/components/bits";
 import { ActionButton, DeleteButton } from "@/components/action-buttons";
 import { LinkedSyllabus } from "@/components/linked-syllabus";
 
@@ -35,6 +35,7 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
               </span>
             )}
             <SubjectTag subject={lesson.subject} />
+            <ClassTags classes={lesson.classes} />
             <Badge className={status?.cls}>{status?.label}</Badge>
           </div>
         }
