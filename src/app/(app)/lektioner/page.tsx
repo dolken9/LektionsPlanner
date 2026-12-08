@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarClock, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { getLessons } from "@/lib/data";
 import { getWeekPasses, type SchedulePass } from "@/lib/schedule";
+import { categoryStyle } from "@/lib/subject-colors";
 import { addDays, formatShort, isoWeek, startOfWeek, todayISO, weekdayShort } from "@/lib/dates";
 import { ButtonLink, PageHeader, buttonClass, cn } from "@/components/ui";
 import { LessonCard } from "@/components/lesson-card";
@@ -99,12 +100,14 @@ function PassCard({ pass }: { pass: SchedulePass }) {
   const params = new URLSearchParams({ datum: pass.date, tid: pass.start, langd: String(pass.minutes), titel: pass.title });
   if (pass.subjectId) params.set("amne", pass.subjectId);
   if (pass.classId) params.set("klass", pass.classId);
+  const style = categoryStyle(pass.title);
   return (
     <Link
       href={`/lektioner/ny?${params}`}
       title="Från ditt schema. Klicka för att planera lektionen."
-      className="block rounded-xl border border-dashed border-slate-300 dark:border-slate-700 px-2.5 py-2 text-xs transition hover:border-indigo-400 hover:bg-indigo-50/60 dark:hover:border-indigo-500/60 dark:hover:bg-indigo-500/10"
+      className={cn("relative block overflow-hidden rounded-xl py-2 pl-3.5 pr-2.5 text-xs ring-1 transition hover:brightness-95 dark:hover:brightness-125", style.card)}
     >
+      <span className={cn("absolute inset-y-0 left-0 w-1", style.bar)} />
       <div className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
         <CalendarClock className="size-3.5 shrink-0" /> {pass.start}–{pass.end}
       </div>

@@ -1,12 +1,15 @@
 import Link from "next/link";
-import { Check, ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { getClasses, getProfile, getScheduleSlots, getSubjects, type ScheduleSlot } from "@/lib/data";
 import { addDays, formatShort, isoWeek, startOfWeek, todayISO } from "@/lib/dates";
 import { getClassSchedule, getClasses as getSkola24Classes, rateLimit, Skola24Error, type Skola24Class, type Skola24Lesson } from "@/lib/skola24";
 import { isoWeekYear, matchClass, matchSubject } from "@/lib/schedule";
-import { addScheduleSlot, removeScheduleSlot } from "../actions";
-import { Alert, Button, Card, PageHeader, Select, buttonClass, cn } from "@/components/ui";
+import { removeScheduleSlot } from "../actions";
+import { Alert, Card, PageHeader, buttonClass, cn } from "@/components/ui";
+import { categoryStyle } from "@/lib/subject-colors";
 import { SchoolForm } from "./school-form";
+import { ClassPicker } from "./class-picker";
+import { ClassSchedule } from "./class-schedule";
 
 export const metadata = { title: "Skapa schema" };
 
@@ -72,7 +75,6 @@ export default async function CreateSchedulePage({ searchParams }: PageProps<"/s
     }
   }
 
-  const days = [1, 2, 3, 4, 5, ...(lessons.some((l) => l.day > 5) ? [6, 7] : [])];
   const weekHref = (d: string) => `/skapa-schema?klass=${encodeURIComponent(classGuid)}&vecka=${d}`;
 
   return (
@@ -88,7 +90,7 @@ export default async function CreateSchedulePage({ searchParams }: PageProps<"/s
           <ol className="list-decimal space-y-1.5 pl-5 text-sm text-slate-600 dark:text-slate-300">
             <li><b>Välj kommun och skola.</b> Skriv kommunens Skola24-adress, tryck på <i>Hämta skolor</i>, välj din skola och spara.</li>
             <li><b>Välj en klass du undervisar.</b> Klassens schema för veckan visas.</li>
-            <li><b>Klicka på dina lektioner.</b> Är du mattelärare i 9C, öppna 9C och tryck <i>Lägg till</i> på mattelektionerna. Tider och dag följer med.</li>
+            <li><b>Klicka på dina lektioner.</b> Är du mattelärare i 9C, öppna 9C, filtrera på <i>Matematik</i> och tryck <i>Lägg till</i> på mattelektionerna. Tider och dag följer med. Lektioner som går samtidigt, som språkval, ligger i en ruta där du väljer din i listan.</li>
             <li><b>Upprepa för dina andra klasser.</b> Allt du lägger till samlas i <i>Ditt schema</i> längst ner.</li>
           </ol>
           <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
@@ -112,14 +114,7 @@ export default async function CreateSchedulePage({ searchParams }: PageProps<"/s
           ) : classesError ? (
             <Alert>{classesError}</Alert>
           ) : (
-            <form action="/skapa-schema" className="flex flex-wrap items-center gap-2">
-              <input type="hidden" name="vecka" value={monday} />
-              <Select name="klass" defaultValue={chosen?.guid ?? ""} aria-label="Klass" className="w-auto min-w-48">
-                <option value="">Välj klass…</option>
-                {classes.map((c) => <option key={c.guid} value={c.guid}>{c.name}</option>)}
-              </Select>
-              <Button type="submit" variant="secondary">Visa schema</Button>
-            </form>
+            <ClassPicker classes={classes} value={chosen?.guid ?? ""} monday={monday} />
           )}
         </Step>
 
@@ -139,54 +134,18 @@ export default async function CreateSchedulePage({ searchParams }: PageProps<"/s
             ) : lessons.length === 0 ? (
               <p className="text-sm text-slate-500 dark:text-slate-400">Inga lektioner den här veckan. Är det lov? Prova nästa vecka.</p>
             ) : (
-              <div className={cn("grid gap-3", days.length > 5 ? "md:grid-cols-7" : "md:grid-cols-5")}>
-                {days.map((d) => (
-                  <div key={d} className="rounded-2xl bg-slate-50 dark:bg-slate-800/40 p-2.5 ring-1 ring-slate-200 dark:ring-slate-800">
-                    <div className="mb-2 px-1 text-sm font-semibold text-slate-700 dark:text-slate-300">{WEEKDAYS[d - 1]}</div>
-                    <div className="space-y-2">
-                      {lessons.filter((l) => l.day === d).map((l) => {
-                        const saved = slots.find((s) => sameSlot(s, l, chosen.name));
-                        const subjectId = matchSubject(l.title, subjects);
-                        const classId = matchClass(chosen.name, subjectId, myClasses);
-                        return (
-                          <div
-                            key={l.id}
-                            className={cn(
-                              "rounded-xl px-2.5 py-2 text-xs ring-1",
-                              saved ? "bg-emerald-50 dark:bg-emerald-500/10 ring-emerald-200 dark:ring-emerald-500/30" : "bg-white dark:bg-slate-900 ring-slate-200 dark:ring-slate-700",
-                            )}
-                          >
-                            <div className="text-slate-500 dark:text-slate-400">{l.start}–{l.end}</div>
-                            <div className="font-medium text-slate-800 dark:text-slate-100">{l.title}</div>
-                            {l.details.length > 0 && <div className="text-slate-500 dark:text-slate-400">{l.details.join(" · ")}</div>}
-                            {saved ? (
-                              <form action={removeScheduleSlot} className="mt-1.5 flex items-center justify-between gap-1">
-                                <input type="hidden" name="id" value={saved.id} />
-                                <span className="flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-300"><Check className="size-3" /> I ditt schema</span>
-                                <button type="submit" className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400" aria-label="Ta bort ur mitt schema"><Trash2 className="size-3.5" /></button>
-                              </form>
-                            ) : (
-                              <form action={addScheduleSlot} className="mt-1.5">
-                                <input type="hidden" name="weekday" value={l.day} />
-                                <input type="hidden" name="start" value={l.start} />
-                                <input type="hidden" name="end" value={l.end} />
-                                <input type="hidden" name="title" value={l.title} />
-                                <input type="hidden" name="class_name" value={chosen.name} />
-                                <input type="hidden" name="details" value={l.details.join(" · ")} />
-                                {subjectId && <input type="hidden" name="subject_id" value={subjectId} />}
-                                {classId && <input type="hidden" name="class_id" value={classId} />}
-                                <button type="submit" className="flex items-center gap-1 font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
-                                  <Plus className="size-3" /> Lägg till
-                                </button>
-                              </form>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <ClassSchedule
+                className={chosen.name}
+                lessons={lessons.map((l) => {
+                  const subjectId = matchSubject(l.title, subjects);
+                  return {
+                    ...l,
+                    subjectId,
+                    classId: matchClass(chosen.name, subjectId, myClasses),
+                    savedId: slots.find((s) => sameSlot(s, l, chosen.name))?.id ?? null,
+                  };
+                })}
+              />
             )}
           </Step>
         )}
@@ -203,7 +162,8 @@ export default async function CreateSchedulePage({ searchParams }: PageProps<"/s
                   <div className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-300">{WEEKDAYS[d - 1]}</div>
                   <div className="space-y-2">
                     {slots.filter((s) => s.weekday === d).map((s) => (
-                      <form key={s.id} action={removeScheduleSlot} className="flex items-start justify-between gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/40 px-2.5 py-2 text-xs ring-1 ring-slate-200 dark:ring-slate-800">
+                      <form key={s.id} action={removeScheduleSlot} className={cn("relative flex items-start justify-between gap-2 overflow-hidden rounded-xl py-2 pl-3.5 pr-2.5 text-xs ring-1", categoryStyle(s.title).card)}>
+                        <span className={cn("absolute inset-y-0 left-0 w-1", categoryStyle(s.title).bar)} />
                         <input type="hidden" name="id" value={s.id} />
                         <div>
                           <div className="text-slate-500 dark:text-slate-400">{s.start_time.slice(0, 5)}–{s.end_time.slice(0, 5)}</div>
