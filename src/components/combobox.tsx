@@ -23,6 +23,7 @@ export function Combobox({
   className,
   searchable = true,
   size = "md",
+  freeText,
 }: {
   options: ComboOption[];
   value: string;
@@ -36,6 +37,8 @@ export function Combobox({
   className?: string;
   searchable?: boolean;
   size?: "sm" | "md";
+  /** Låter användaren välja det hen skrivit i sökrutan när inget alternativ passar. */
+  freeText?: { label: (query: string) => string; value: (query: string) => string | null };
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -45,12 +48,15 @@ export function Combobox({
   const listRef = useRef<HTMLUListElement>(null);
   const listId = useId();
 
-  const selected = options.find((o) => o.value === value);
+  const selected = options.find((o) => o.value === value) ?? (freeText && value ? { value, label: value } : undefined);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return options;
-    return options.filter((o) => o.label.toLowerCase().includes(q) || o.hint?.toLowerCase().includes(q));
-  }, [options, query]);
+    const hits = options.filter((o) => o.label.toLowerCase().includes(q) || o.hint?.toLowerCase().includes(q));
+    const custom = freeText?.value(query.trim());
+    if (custom && !hits.some((o) => o.value === custom)) hits.push({ value: custom, label: freeText!.label(query.trim()) });
+    return hits;
+  }, [options, query, freeText]);
 
   useEffect(() => {
     if (!open) return;
@@ -151,7 +157,7 @@ export function Combobox({
               const isSelected = o.value === value;
               return (
                 <li
-                  key={o.value}
+                  key={`${o.value}|${o.label}`}
                   role="option"
                   aria-selected={isSelected}
                   data-index={i}
