@@ -106,37 +106,68 @@ export async function saveProfile(_prev: FormState, fd: FormData): Promise<FormS
   return { ok: true };
 }
 
-/** Sparar kommun, skola och lärarkod för Skola24, eller tar bort kopplingen. */
+/** Sparar vilken kommun och skola i Skola24 som läraren hämtar klassscheman från. */
 export async function saveSkola24(_prev: FormState, fd: FormData): Promise<FormState> {
   const { supabase, user } = await requireUser();
-  if (fd.get("intent") === "remove") {
-    const { error } = await supabase
-      .from("profiles")
-      .update({ skola24_host: null, skola24_unit_guid: null, skola24_unit_name: null, skola24_signature: null })
-      .eq("id", user.id);
-    if (error) return { error: dbError(error.message) };
-    revalidatePath("/", "layout");
-    return { ok: true };
-  }
   const host = normalizeHost(str(fd, "skola24_host"));
   const unitGuid = str(fd, "skola24_unit_guid");
   const unitName = str(fd, "skola24_unit_name");
-  const signature = str(fd, "skola24_signature");
   if (!host) return { error: "Skriv kommunens Skola24-adress, t.ex. goteborg.skola24.se." };
   if (!unitGuid || unitGuid.length > 100) return { error: "Välj din skola i listan." };
-  if (!signature || signature.length > 40) return { error: "Skriv din lärarkod (signatur), t.ex. ABC." };
   const update: Database["public"]["Tables"]["profiles"]["Update"] = {
     skola24_host: host,
     skola24_unit_guid: unitGuid,
     skola24_unit_name: unitName?.slice(0, 200) ?? null,
-    skola24_signature: signature,
   };
-  // Fyll i skolans namn i profilen om läraren inte redan skrivit något där.
+  // Fyll i skolans namn i profilen om läraren vill det.
   if (unitName && fd.get("set_school") === "on") update.school = unitName.slice(0, 200);
   const { error } = await supabase.from("profiles").update(update).eq("id", user.id);
   if (error) return { error: dbError(error.message) };
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+// ---------- Lärarens schema ----------
+
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Lägger till en lektion från en klass schema i lärarens eget veckoschema. */
+export async function addScheduleSlot(fd: FormData) {
+  const { supabase } = await requireUser();
+  const weekday = int(fd, "weekday");
+  const start = str(fd, "start");
+  const end = str(fd, "end");
+  const title = str(fd, "title");
+  const className = str(fd, "class_name") ?? "";
+  if (!weekday || weekday < 1 || weekday > 7 || !start || !end || !TIME.test(start) || !TIME.test(end) || end <= start || !title) return;
+  const subjectId = str(fd, "subject_id");
+  const classId = str(fd, "class_id");
+  await supabase.from("schedule_slots").upsert(
+    {
+      weekday,
+      start_time: start,
+      end_time: end,
+      title: title.slice(0, 200),
+      class_name: className.slice(0, 60),
+      room: str(fd, "room")?.slice(0, 100) ?? null,
+      details: str(fd, "details")?.slice(0, 300) ?? null,
+      subject_id: subjectId,
+      class_id: classId,
+    },
+    { onConflict: "user_id,weekday,start_time,end_time,title,class_name", ignoreDuplicates: true },
+  );
+  revalidatePath("/skapa-schema");
+  revalidatePath("/lektioner");
+}
+
+/** Tar bort ett pass ur lärarens schema. */
+export async function removeScheduleSlot(fd: FormData) {
+  const { supabase } = await requireUser();
+  const id = str(fd, "id");
+  if (!id) return;
+  await supabase.from("schedule_slots").delete().eq("id", id);
+  revalidatePath("/skapa-schema");
+  revalidatePath("/lektioner");
 }
 
 export async function addSubject(_prev: FormState, fd: FormData): Promise<FormState> {

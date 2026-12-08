@@ -108,3 +108,12 @@ export async function getLessonOptions(): Promise<LessonOption[]> {
     .limit(1000);
   return (data as unknown as LessonOption[] | null) ?? [];
 }
+
+export type ScheduleSlot = Tables<"schedule_slots">;
+
+/** Lärarens eget veckoschema, sorterat på dag och tid. */
+export async function getScheduleSlots(): Promise<ScheduleSlot[]> {
+  const { supabase } = await requireUser();
+  const { data } = await supabase.from("schedule_slots").select("*").order("weekday").order("start_time");
+  return data ?? [];
+}

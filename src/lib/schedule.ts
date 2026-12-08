@@ -1,17 +1,24 @@
 import "server-only";
-import { getProfile, type Subject } from "@/lib/data";
+import { getScheduleSlots, type SchoolClass, type ScheduleSlot, type Subject } from "@/lib/data";
 import { addDays, parseISO } from "@/lib/dates";
-import { getTeacherSchedule, rateLimit, Skola24Error, type Skola24Lesson } from "@/lib/skola24";
 
-export type SchedulePass = Skola24Lesson & { date: string; subjectId: string | null };
-
-export type WeekSchedule =
-  | { status: "off" }
-  | { status: "ok"; passes: SchedulePass[]; unitName: string | null }
-  | { status: "error"; message: string };
+/** Ett pass i lärarens veckoschema, placerat på ett datum i en viss vecka. */
+export type SchedulePass = {
+  id: string;
+  /** 1 = måndag … 7 = söndag */
+  day: number;
+  date: string;
+  start: string;
+  end: string;
+  minutes: number;
+  title: string;
+  details: string[];
+  subjectId: string | null;
+  classId: string | null;
+};
 
 /** ISO-vecka och ISO-år för veckan som börjar på måndagen `monday`. */
-function isoWeekYear(monday: string) {
+export function isoWeekYear(monday: string) {
   const thursday = parseISO(addDays(monday, 3));
   const year = thursday.getUTCFullYear();
   const week = Math.ceil(((thursday.getTime() - Date.UTC(year, 0, 1)) / 86400000 + 1) / 7);
@@ -25,8 +32,8 @@ const ABBREVIATIONS: Record<string, string> = {
   tk: "TEK", te: "TEK", hkk: "HKK", hk: "HKK",
 };
 
-/** Försöker para ihop passets rubrik (t.ex. "Matematik" eller "MA 7B") med ett av lärarens ämnen. */
-function matchSubject(title: string, subjects: Subject[]): string | null {
+/** Försöker para ihop en lektions rubrik (t.ex. "Matematik" eller "MA 9C") med ett av lärarens ämnen. */
+export function matchSubject(title: string, subjects: Subject[]): string | null {
   const t = title.toLowerCase();
   const byName = subjects.find((s) => t.includes(s.name.toLowerCase()));
   if (byName) return byName.id;
@@ -35,29 +42,39 @@ function matchSubject(title: string, subjects: Subject[]): string | null {
   return subjects.find((s) => s.skolverket_code?.slice(4, 7) === abbr)?.id ?? null;
 }
 
-/** Lärarens Skola24-schema för veckan, om läraren har kopplat sitt schema i inställningarna. */
-export async function getWeekSchedule(monday: string, subjects: Subject[]): Promise<WeekSchedule> {
-  const { profile, user } = await getProfile();
-  const host = profile?.skola24_host;
-  const unitGuid = profile?.skola24_unit_guid;
-  const signature = profile?.skola24_signature;
-  if (!host || !unitGuid || !signature) return { status: "off" };
+/** Hittar lärarens klass med samma namn som i Skola24 ("9 C" = "9C"), helst i rätt ämne. */
+export function matchClass(className: string, subjectId: string | null, classes: SchoolClass[]): string | null {
+  const norm = (x: string) => x.toLowerCase().replace(/\s+/g, "");
+  const wanted = norm(className);
+  if (!wanted) return null;
+  const same = classes.filter((c) => norm(c.name) === wanted);
+  return (subjectId ? same.find((c) => c.subject_id === subjectId) : same[0])?.id ?? null;
+}
 
-  if (!rateLimit(`schedule:${user.id}`, 30)) {
-    return { status: "error", message: "Schemat har hämtats många gånger på kort tid. Vänta en minut." };
-  }
-  const { week, year } = isoWeekYear(monday);
-  try {
-    const lessons = await getTeacherSchedule({ host, unitGuid, signature, week, year });
-    return {
-      status: "ok",
-      unitName: profile?.skola24_unit_name ?? null,
-      passes: lessons.map((l) => ({ ...l, date: addDays(monday, l.day - 1), subjectId: matchSubject(l.title, subjects) })),
-    };
-  } catch (e) {
-    return {
-      status: "error",
-      message: e instanceof Skola24Error ? e.message : "Kunde inte hämta schemat från Skola24 just nu.",
-    };
-  }
+export function toMinutes(t: string) {
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+}
+
+export function slotToPass(slot: ScheduleSlot, monday: string): SchedulePass {
+  const start = slot.start_time.slice(0, 5);
+  const end = slot.end_time.slice(0, 5);
+  return {
+    id: slot.id,
+    day: slot.weekday,
+    date: addDays(monday, slot.weekday - 1),
+    start,
+    end,
+    minutes: toMinutes(end) - toMinutes(start),
+    title: slot.title,
+    details: [slot.class_name, slot.details ?? slot.room ?? ""].filter(Boolean),
+    subjectId: slot.subject_id,
+    classId: slot.class_id,
+  };
+}
+
+/** Lärarens eget veckoschema (från Skapa schema) placerat i veckan som börjar på `monday`. */
+export async function getWeekPasses(monday: string): Promise<SchedulePass[]> {
+  const slots = await getScheduleSlots();
+  return slots.map((s) => slotToPass(s, monday));
 }

@@ -41,6 +41,12 @@ export type Database = {
         Update: {id?: string; user_id?: string; subject_id?: string; name?: string; created_at?: string }
         Relationships: [{ foreignKeyName: "classes_subject_id_fkey"; columns: ["subject_id"]; isOneToOne: false; referencedRelation: "subjects"; referencedColumns: ["id"] }]
       }
+      schedule_slots: {
+        Row: {id: string; user_id: string; weekday: number; start_time: string; end_time: string; title: string; class_name: string; room: string | null; details: string | null; subject_id: string | null; class_id: string | null; created_at: string }
+        Insert: {id?: string; user_id?: string; weekday: number; start_time: string; end_time: string; title: string; class_name?: string; room?: string | null; details?: string | null; subject_id?: string | null; class_id?: string | null; created_at?: string }
+        Update: {id?: string; user_id?: string; weekday?: number; start_time?: string; end_time?: string; title?: string; class_name?: string; room?: string | null; details?: string | null; subject_id?: string | null; class_id?: string | null; created_at?: string }
+        Relationships: [{ foreignKeyName: "schedule_slots_subject_id_fkey"; columns: ["subject_id"]; isOneToOne: false; referencedRelation: "subjects"; referencedColumns: ["id"] }, { foreignKeyName: "schedule_slots_class_id_fkey"; columns: ["class_id"]; isOneToOne: false; referencedRelation: "classes"; referencedColumns: ["id"] }]
+      }
       lesson_classes: {
         Row: {lesson_id: string; class_id: string; user_id: string }
         Insert: {lesson_id: string; class_id: string; user_id?: string }

@@ -7,7 +7,7 @@ En webbapp för lärare i grundskolan (F–3, 4–6 och 7–9) som vill planera 
 - **Lektioner** – planeras vecka för vecka och kopplas till en områdesplanering.
 - **Skolverket inbyggt** – centralt innehåll, betygskriterier och syfte hämtas från Skolverkets öppna
   Syllabus-API och kan kopplas till planeringar med ett klick.
-- **Schema från Skola24** – läraren väljer kommun, skola och lärarkod i inställningarna och ser sina pass i veckovyn. Ett klick på ett pass skapar en lektion med datum, tid och längd ifyllda.
+- **Skapa schema** – läraren väljer kommun och skola i Skola24, öppnar klassernas scheman och klickar på sina egna lektioner för att bygga ett eget veckoschema. Passen syns i veckovyn, och ett klick skapar en lektion med datum, tid, ämne och klass ifyllda.
 - **Inloggning** med e-post och lösenord (Supabase Auth). Microsoft-inloggning finns färdigbyggd men är avstängd tills vidare. Varje lärare ser bara sina egna planeringar (Row Level Security).
 
 ## Teknik
@@ -35,12 +35,13 @@ Schemat finns i [`supabase/migrations`](supabase/migrations) och är redan appli
 | `blocks` | Blockplaneringar med start- och slutdatum |
 | `area_plans` | Områdesplaneringar (valfritt kopplade till ett block) |
 | `lessons` | Lektioner (kopplade till en områdesplanering) |
+| `schedule_slots` | Lärarens eget veckoschema (dag, tid, ämne, klass), byggt från klassernas scheman i Skola24 |
 
 Alla tabeller har RLS: en lärare kan bara läsa och ändra rader där `user_id` är hens eget id, och kan bara koppla till sina egna ämnen, block och områden.
 
 ## Schema från Skola24
 
-Skola24 har inget publikt API. Appen anropar samma interna tjänster som deras webbschema (`web.skola24.se/api/...`), från servern (`src/lib/skola24.ts`), med cache i minnet och en gräns för hur ofta en lärare kan hämta. Det fungerar bara om kommunen visar lärarscheman i webbschemat, och Skola24 kan ändra anropen utan förvarning. Då visar veckovyn ett meddelande i stället för schemat, och resten av appen fungerar som vanligt.
+Skola24 har inget publikt API. Appen anropar samma interna tjänster som deras webbschema (`web.skola24.se/api/...`), från servern (`src/lib/skola24.ts`), med cache i minnet och en gräns för hur ofta en lärare kan hämta. Appen hämtar klassscheman (inte lärarscheman, som många kommuner har stängt av). Skola24 kan ändra anropen utan förvarning. Då visar *Skapa schema* ett meddelande. Det schema läraren redan sparat ligger i databasen och fungerar ändå.
 
 ## Inloggning med Microsoft (avstängd tills vidare)
 
