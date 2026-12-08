@@ -1,0 +1,25 @@
+import Link from "next/link";
+import { MicrosoftButton, Divider } from "../microsoft-button";
+import { SignUpForm } from "./signup-form";
+
+export const metadata = { title: "Skapa konto" };
+
+export default function SignUpPage() {
+  return (
+    <>
+      <h1 className="text-2xl font-semibold tracking-tight">Skapa ditt konto</h1>
+      <p className="mt-1 text-slate-500">Kom igång på en minut. Dina planeringar är bara dina.</p>
+      <div className="mt-8">
+        <MicrosoftButton label="Skapa konto med Microsoft" />
+        <Divider />
+        <SignUpForm />
+      </div>
+      <p className="mt-8 text-sm text-slate-500">
+        Har du redan ett konto?{" "}
+        <Link href="/logga-in" className="font-medium text-indigo-600 hover:text-indigo-500">
+          Logga in
+        </Link>
+      </p>
+    </>
+  );
+}

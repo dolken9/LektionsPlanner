@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
+
+/* Text från Skolverket (kursplaner) */
+.prose-sv p { @apply mb-3 leading-relaxed; }
+.prose-sv h3 { @apply mt-5 mb-2 text-base font-semibold text-slate-900; }
+.prose-sv h4 { @apply mt-4 mb-1.5 font-semibold text-slate-800; }
+.prose-sv ul { @apply mb-3 list-disc space-y-1 pl-5; }
+.prose-sv strong { @apply font-semibold text-slate-900; }
