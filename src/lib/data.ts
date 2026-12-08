@@ -93,3 +93,18 @@ export async function countLessonsByArea() {
   for (const r of data ?? []) counts.set(r.area_plan_id!, (counts.get(r.area_plan_id!) ?? 0) + 1);
   return counts;
 }
+
+/** Kortfattade lektioner att välja bland när man kopplar befintliga lektioner till ett område. */
+export type LessonOption = Pick<Lesson, "id" | "title" | "lesson_date" | "subject_id" | "area_plan_id"> & {
+  subject: Pick<Subject, "name" | "grade_span" | "color"> | null;
+  area: Pick<AreaPlan, "id" | "title"> | null;
+};
+export async function getLessonOptions(): Promise<LessonOption[]> {
+  const { supabase } = await requireUser();
+  const { data } = await supabase
+    .from("lessons")
+    .select("id, title, lesson_date, subject_id, area_plan_id, subject:subjects(name,grade_span,color), area:area_plans(id,title)")
+    .order("lesson_date", { ascending: false })
+    .limit(1000);
+  return (data as unknown as LessonOption[] | null) ?? [];
+}
