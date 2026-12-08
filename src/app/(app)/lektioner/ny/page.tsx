@@ -11,13 +11,19 @@ export default async function NewLessonPage({ searchParams }: PageProps<"/lektio
   const [subjects, areas, classes] = await Promise.all([getSubjects(), getAreas(), getClasses()]);
   const date = typeof sp.datum === "string" ? sp.datum : todayISO();
   const areaId = typeof sp.omrade === "string" ? sp.omrade : undefined;
+  // Förifyllt från ett pass i Skola24-schemat.
+  const startTime = typeof sp.tid === "string" && /^\d{2}:\d{2}$/.test(sp.tid) ? sp.tid : undefined;
+  const rawLength = typeof sp.langd === "string" ? Math.round(Number(sp.langd) / 5) * 5 : NaN;
+  const duration = rawLength >= 5 && rawLength <= 600 ? rawLength : undefined;
+  const title = typeof sp.titel === "string" ? sp.titel.slice(0, 200) : undefined;
+  const subjectId = typeof sp.amne === "string" && subjects.some((s) => s.id === sp.amne) ? sp.amne : undefined;
   return (
     <>
       <PageHeader
         breadcrumb={<Link href="/lektioner" className="hover:text-slate-700 dark:hover:text-slate-300">← Lektioner</Link>}
         title="Ny lektion"
       />
-      <LessonForm subjects={subjects} classes={classes} areas={areas} defaults={{ date, areaId }} />
+      <LessonForm subjects={subjects} classes={classes} areas={areas} defaults={{ date, areaId, startTime, duration, title, subjectId }} />
     </>
   );
 }
