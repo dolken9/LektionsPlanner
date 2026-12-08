@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarClock, ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { getLessons, getSubjects } from "@/lib/data";
-import { getWeekSchedule, type SchedulePass } from "@/lib/schedule";
+import { getLessons } from "@/lib/data";
+import { getWeekPasses, type SchedulePass } from "@/lib/schedule";
 import { addDays, formatShort, isoWeek, startOfWeek, todayISO, weekdayShort } from "@/lib/dates";
 import { ButtonLink, PageHeader, buttonClass, cn } from "@/components/ui";
 import { LessonCard } from "@/components/lesson-card";
@@ -14,12 +14,9 @@ export default async function LessonsPage({ searchParams }: PageProps<"/lektione
   const raw = typeof sp.vecka === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.vecka) ? sp.vecka : today;
   const monday = startOfWeek(raw);
   const sunday = addDays(monday, 6);
-  const [lessons, subjects] = await Promise.all([getLessons({ from: monday, to: sunday }), getSubjects()]);
-  const schedule = await getWeekSchedule(monday, subjects);
-  // Pass i Skola24-schemat som ännu inte har en planerad lektion samma dag och tid.
-  const passes = schedule.status === "ok"
-    ? schedule.passes.filter((p) => !lessons.some((l) => l.lesson_date === p.date && l.start_time?.slice(0, 5) === p.start))
-    : [];
+  const [lessons, allPasses] = await Promise.all([getLessons({ from: monday, to: sunday }), getWeekPasses(monday)]);
+  // Pass i lärarens schema som ännu inte har en planerad lektion samma dag och tid.
+  const passes = allPasses.filter((p) => !lessons.some((l) => l.lesson_date === p.date && l.start_time?.slice(0, 5) === p.start));
   const hasWeekend = lessons.some((l) => l.lesson_date > addDays(monday, 4)) || passes.some((p) => p.day > 5);
   const days = Array.from({ length: hasWeekend ? 7 : 5 }, (_, i) => addDays(monday, i));
   const isThisWeek = monday === startOfWeek(today);
@@ -49,7 +46,7 @@ export default async function LessonsPage({ searchParams }: PageProps<"/lektione
         </div>
       </div>
 
-      <ScheduleNotice schedule={schedule} />
+      {allPasses.length === 0 && <ScheduleNotice />}
 
       <div className={cn("grid gap-3", hasWeekend ? "md:grid-cols-7" : "md:grid-cols-5")}>
         {days.map((d) => {
@@ -101,10 +98,11 @@ function mergeByTime(list: Awaited<ReturnType<typeof getLessons>>, dayPasses: Sc
 function PassCard({ pass }: { pass: SchedulePass }) {
   const params = new URLSearchParams({ datum: pass.date, tid: pass.start, langd: String(pass.minutes), titel: pass.title });
   if (pass.subjectId) params.set("amne", pass.subjectId);
+  if (pass.classId) params.set("klass", pass.classId);
   return (
     <Link
       href={`/lektioner/ny?${params}`}
-      title="Från ditt schema i Skola24. Klicka för att planera lektionen."
+      title="Från ditt schema. Klicka för att planera lektionen."
       className="block rounded-xl border border-dashed border-slate-300 dark:border-slate-700 px-2.5 py-2 text-xs transition hover:border-indigo-400 hover:bg-indigo-50/60 dark:hover:border-indigo-500/60 dark:hover:bg-indigo-500/10"
     >
       <div className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
@@ -117,29 +115,12 @@ function PassCard({ pass }: { pass: SchedulePass }) {
   );
 }
 
-function ScheduleNotice({ schedule }: { schedule: Awaited<ReturnType<typeof getWeekSchedule>> }) {
-  if (schedule.status === "off") {
-    return (
-      <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
-        <CalendarClock className="mr-1 inline size-4 align-text-bottom" />
-        Vill du se ditt schema här? Koppla Skola24 under <Link href="/installningar" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Inställningar</Link>.
-      </p>
-    );
-  }
-  if (schedule.status === "error") {
-    return (
-      <p className="mb-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200 ring-1 ring-amber-200 dark:ring-amber-500/30">
-        Schemat från Skola24 kunde inte visas: {schedule.message}
-      </p>
-    );
-  }
-  if (schedule.passes.length === 0) {
-    return (
-      <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
-        <CalendarClock className="mr-1 inline size-4 align-text-bottom" />
-        Skola24 visar inga lektioner för dig den här veckan. Det kan vara lov, fel lärarkod, eller att kommunen inte visar lärarscheman.
-      </p>
-    );
-  }
-  return null;
+function ScheduleNotice() {
+  return (
+    <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
+      <CalendarClock className="mr-1 inline size-4 align-text-bottom" />
+      Vill du se dina lektionstider här? Bygg ditt schema under{" "}
+      <Link href="/skapa-schema" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Skapa schema</Link>.
+    </p>
+  );
 }

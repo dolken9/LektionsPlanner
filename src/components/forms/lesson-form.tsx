@@ -20,7 +20,7 @@ export function LessonForm({
   subjects: Subject[];
   classes: SchoolClass[];
   areas: (Pick<AreaPlan, "id" | "title" | "subject_id" | "central_content"> & { classes?: ClassRef[] })[];
-  defaults?: { areaId?: string; date?: string; subjectId?: string; startTime?: string; duration?: number; title?: string };
+  defaults?: { areaId?: string; date?: string; subjectId?: string; startTime?: string; duration?: number; title?: string; classIds?: string[] };
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveLesson, undefined);
   const initialArea = lesson?.area_plan_id ?? defaults?.areaId ?? "";
@@ -29,7 +29,7 @@ export function LessonForm({
     lesson?.subject_id ?? defaults?.subjectId ?? areas.find((a) => a.id === initialArea)?.subject_id ?? "",
   );
   const [classIds, setClassIds] = useState<string[]>(
-    lesson ? (lesson.classes ?? []).map((c) => c.id) : (areas.find((a) => a.id === initialArea)?.classes ?? []).map((c) => c.id),
+    lesson ? (lesson.classes ?? []).map((c) => c.id) : defaults?.classIds ?? (areas.find((a) => a.id === initialArea)?.classes ?? []).map((c) => c.id),
   );
   const subject = subjects.find((s) => s.id === subjectId);
   const span = (subject?.grade_span as GradeSpan) ?? null;

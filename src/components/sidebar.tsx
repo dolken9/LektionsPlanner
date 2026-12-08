@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   BookOpenCheck,
+  CalendarPlus,
   CalendarRange,
   GraduationCap,
   LayoutDashboard,
@@ -24,6 +25,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 const nav = [
   { href: "/oversikt", label: "Översikt", icon: LayoutDashboard },
   { href: "/lektioner", label: "Lektioner", icon: BookOpenCheck },
+  { href: "/skapa-schema", label: "Skapa schema", icon: CalendarPlus },
   { href: "/omraden", label: "Områdesplaneringar", icon: CalendarRange },
   { href: "/block", label: "Block", icon: Layers },
   { href: "/utmarkelser", label: "Utmärkelser", icon: Trophy },

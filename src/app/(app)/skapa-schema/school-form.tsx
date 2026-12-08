@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { saveSkola24, type FormState } from "../actions";
 import { Alert, Button, Field, Input, Select } from "@/components/ui";
 
-type Unit = { guid: string; name: string; teachersPublic: boolean | null };
+type Unit = { guid: string; name: string };
 
 /** Några vanliga kommuner. Andra skrivs in för hand, adressen syns på skolans schemasida. */
 const SUGGESTED_HOSTS = [
@@ -22,17 +22,15 @@ const SUGGESTED_HOSTS = [
   "boras.skola24.se",
 ];
 
-export function Skola24Form({
+export function SchoolForm({
   host: savedHost,
   unitGuid: savedUnitGuid,
   unitName: savedUnitName,
-  signature: savedSignature,
   hasSchool,
 }: {
   host: string;
   unitGuid: string;
   unitName: string;
-  signature: string;
   hasSchool: boolean;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveSkola24, undefined);
@@ -42,9 +40,7 @@ export function Skola24Form({
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const connected = Boolean(savedHost && savedUnitGuid && savedSignature);
   const unitName = units?.find((u) => u.guid === unitGuid)?.name ?? (unitGuid === savedUnitGuid ? savedUnitName : "");
-  const picked = units?.find((u) => u.guid === unitGuid);
 
   async function loadUnits() {
     setLoading(true);
@@ -101,14 +97,6 @@ export function Skola24Form({
         )}
       </Field>
       <input type="hidden" name="skola24_unit_name" value={unitName} />
-      {picked?.teachersPublic === false && (
-        <Alert tone="info">Den här skolan verkar inte visa lärarscheman öppet. Det kan ändå fungera med lärarkoden, men om veckovyn blir tom är det därför.</Alert>
-      )}
-
-      <Field label="Lärarkod (signatur)" htmlFor="skola24_signature" hint="Samma kod som du söker på i Skola24, oftast tre eller fyra bokstäver.">
-        <Input id="skola24_signature" name="skola24_signature" defaultValue={savedSignature} placeholder="t.ex. ABC" maxLength={40} className="max-w-48 uppercase" />
-      </Field>
-
       {!hasSchool && (
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="set_school" defaultChecked className="size-4 rounded border-slate-300 dark:border-slate-700 text-indigo-600 dark:text-indigo-400" />
@@ -117,15 +105,8 @@ export function Skola24Form({
       )}
 
       {state?.error && <Alert>{state.error}</Alert>}
-      {state?.ok && <Alert tone="success">Sparat! Ditt schema visas under Lektioner.</Alert>}
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>{pending ? "Sparar…" : "Spara"}</Button>
-        {connected && (
-          <Button type="submit" name="intent" value="remove" variant="ghost" disabled={pending} formNoValidate>
-            Ta bort koppling
-          </Button>
-        )}
-      </div>
+      {state?.ok && <Alert tone="success">Sparat! Nu kan du välja klasser nedanför.</Alert>}
+      <Button type="submit" disabled={pending || !unitGuid}>{pending ? "Sparar…" : "Spara skola"}</Button>
     </form>
   );
 }

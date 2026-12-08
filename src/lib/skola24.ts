@@ -14,12 +14,14 @@ const BASE = "https://web.skola24.se";
 const SCOPE = "8a22163c-8662-4535-9050-bc5e1923df48";
 const TIMEOUT_MS = 10_000;
 
-/** selectionType i render/timetable. */
-const SELECTION = { signature: 4, teacher: 7 } as const;
+/** selectionType för klass i render/timetable. */
+const SELECTION_CLASS = 0;
 
 export class Skola24Error extends Error {}
 
-export type Skola24Unit = { guid: string; name: string; teachersPublic: boolean | null };
+export type Skola24Unit = { guid: string; name: string };
+
+export type Skola24Class = { guid: string; name: string };
 
 export type Skola24Lesson = {
   id: string;
@@ -149,7 +151,7 @@ function unwrap<T>(json: Envelope<T>, what: string): T {
 
 // ---------- Skolor ----------
 
-type RawUnit = { unitGuid?: string; unitId?: string; anonymous?: { teachers?: boolean } | null };
+type RawUnit = { unitGuid?: string; unitId?: string };
 
 /** Skolorna (enheterna) som en kommun har i Skola24. Cachas ett dygn. */
 export function getUnits(host: string): Promise<Skola24Unit[]> {
@@ -166,7 +168,6 @@ export function getUnits(host: string): Promise<Skola24Unit[]> {
       .map((u) => ({
         guid: u.unitGuid,
         name: u.unitId ?? u.unitGuid,
-        teachersPublic: typeof u.anonymous?.teachers === "boolean" ? u.anonymous.teachers : null,
       }))
       .sort((a, b) => a.name.localeCompare(b.name, "sv"));
   });
@@ -181,15 +182,6 @@ async function renderKey(host: string): Promise<string> {
   return key;
 }
 
-function encryptSignature(host: string, signature: string): Promise<string> {
-  return cached(`sig:${host}:${signature}`, 24 * 3600_000, async () => {
-    const json = await post<Envelope<{ signature?: string }>>(host, "encrypt/signature", { signature });
-    const enc = unwrap(json, "svar på signaturen").signature;
-    if (!enc) throw new Skola24Error("Skola24 kunde inte ta emot lärarkoden.");
-    return enc;
-  });
-}
-
 function schoolYearGuid(host: string): Promise<string | null> {
   return cached(`year:${host}`, 6 * 3600_000, async () => {
     try {
@@ -202,26 +194,6 @@ function schoolYearGuid(host: string): Promise<string | null> {
       return null;
     }
   });
-}
-
-/** Letar upp lärarens guid i skolans lärarlista (om skolan har gjort den sökbar). */
-async function teacherGuid(host: string, unitGuid: string, signature: string): Promise<string | null> {
-  try {
-    const json = await post<Envelope<{ teachers?: Record<string, unknown>[] }>>(host, "get/timetable/selection", {
-      hostname: host,
-      unitGuid,
-      filters: { class: false, course: false, group: false, period: false, room: false, student: false, subject: false, teacher: true },
-    });
-    const wanted = signature.toLowerCase();
-    const match = (json.data?.teachers ?? []).find((t) =>
-      Object.values(t).some((v) => typeof v === "string" && v.toLowerCase() === wanted),
-    );
-    if (!match) return null;
-    const guid = match.personGuid ?? match.guid ?? match.teacherGuid ?? Object.entries(match).find(([k]) => /guid$/i.test(k))?.[1];
-    return typeof guid === "string" ? guid : null;
-  } catch {
-    return null;
-  }
 }
 
 type RawLesson = { guidId?: string; texts?: string[]; timeStart?: string; timeEnd?: string; dayOfWeekNumber?: number };
@@ -252,8 +224,8 @@ async function render(
     periodText: "",
     week,
     year,
-    privateFreeTextMode: false,
-    privateSelectionMode: null,
+    privateFreeTextMode: null,
+    privateSelectionMode: false,
     customerKey: "",
   });
   return unwrap(json, "schema").lessonInfo ?? [];
@@ -293,36 +265,34 @@ function parseLessons(raw: RawLesson[]): Skola24Lesson[] {
   return out.sort((a, b) => a.day - b.day || a.start.localeCompare(b.start));
 }
 
-/**
- * Lärarens schema för en ISO-vecka. Provar först lärarkoden (signaturen) på samma
- * sätt som webbschemats sökruta, och sedan skolans publika lärarlista.
- * Cachas en kvart per lärare och vecka.
- */
-export function getTeacherSchedule(opts: {
+// ---------- Klasser ----------
+
+/** Alla klasser på en skola, sorterade naturligt (7A, 7B, 9C). Cachas sex timmar. */
+export function getClasses(host: string, unitGuid: string): Promise<Skola24Class[]> {
+  return cached(`classes:${host}:${unitGuid}`, 6 * 3600_000, async () => {
+    const json = await post<Envelope<{ classes?: { groupGuid?: string; groupName?: string }[] }>>(host, "get/timetable/selection", {
+      hostname: host,
+      unitGuid,
+      filters: { class: true, course: false, group: false, period: false, room: false, student: false, subject: false, teacher: false },
+    });
+    const list = unwrap(json, "klasslista").classes ?? [];
+    return list
+      .filter((c): c is { groupGuid: string; groupName: string } => typeof c.groupGuid === "string" && typeof c.groupName === "string")
+      .map((c) => ({ guid: c.groupGuid, name: c.groupName }))
+      .sort((a, b) => a.name.localeCompare(b.name, "sv", { numeric: true }));
+  });
+}
+
+/** En klass schema för en ISO-vecka. Cachas en kvart. */
+export function getClassSchedule(opts: {
   host: string;
   unitGuid: string;
-  signature: string;
+  classGuid: string;
   week: number;
   year: number;
 }): Promise<Skola24Lesson[]> {
-  const { host, unitGuid, signature, week, year } = opts;
-  return cached(`schedule:${host}:${unitGuid}:${signature}:${year}-${week}`, 15 * 60_000, async () => {
-    let firstError: unknown = null;
-    try {
-      const enc = await encryptSignature(host, signature);
-      const lessons = await render(host, unitGuid, enc, SELECTION.signature, week, year);
-      if (lessons.length) return parseLessons(lessons);
-    } catch (e) {
-      firstError = e;
-    }
-    const guid = await teacherGuid(host, unitGuid, signature);
-    if (guid) {
-      const lessons = await render(host, unitGuid, guid, SELECTION.teacher, week, year);
-      return parseLessons(lessons);
-    }
-    if (firstError instanceof Skola24Error) throw firstError;
-    if (firstError) throw new Skola24Error("Kunde inte hämta schemat från Skola24.");
-    // Inga lektioner alls: kan vara lov, eller att kommunen inte visar lärarscheman.
-    return [];
-  });
+  const { host, unitGuid, classGuid, week, year } = opts;
+  return cached(`class:${host}:${unitGuid}:${classGuid}:${year}-${week}`, 15 * 60_000, async () =>
+    parseLessons(await render(host, unitGuid, classGuid, SELECTION_CLASS, week, year)),
+  );
 }
