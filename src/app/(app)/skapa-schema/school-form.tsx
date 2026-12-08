@@ -2,7 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { saveSkola24, type FormState } from "../actions";
-import { Alert, Button, Field, Input, Select } from "@/components/ui";
+import { Alert, Button, Field, Input } from "@/components/ui";
+import { Combobox } from "@/components/combobox";
 
 type Unit = { guid: string; name: string };
 
@@ -85,13 +86,19 @@ export function SchoolForm({
 
       <Field label="Skola" htmlFor="skola24_unit_guid">
         {units ? (
-          <Select id="skola24_unit_guid" name="skola24_unit_guid" value={unitGuid} onChange={(e) => setUnitGuid(e.target.value)} required>
-            <option value="">Välj skola…</option>
-            {units.map((u) => <option key={u.guid} value={u.guid}>{u.name}</option>)}
-          </Select>
+          <Combobox
+            id="skola24_unit_guid"
+            name="skola24_unit_guid"
+            options={units.map((u) => ({ value: u.guid, label: u.name }))}
+            value={unitGuid}
+            onChange={setUnitGuid}
+            placeholder={`Välj bland ${units.length} skolor…`}
+            searchPlaceholder="Sök skola…"
+            emptyText="Ingen skola matchar"
+          />
         ) : (
           <>
-            <Input value={savedUnitName || "Hämta skolorna först"} disabled />
+            <Combobox options={[]} value="" onChange={() => {}} placeholder={savedUnitName || "Hämta skolorna först"} disabled />
             <input type="hidden" name="skola24_unit_guid" value={unitGuid} />
           </>
         )}
