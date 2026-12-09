@@ -23,9 +23,13 @@ export function isLessonSection(v: unknown): v is LessonSection {
   return typeof v === "string" && v in LESSON_SECTIONS;
 }
 
-/** Vilken ruta en fil hör till (äldre filer utan ruta hör till Material). */
-export function sectionOf(f: { section?: string | null }): LessonSection {
-  return isLessonSection(f.section) ? f.section : "materials";
+/** Rutorna där man kan bifoga filer. */
+export const FILE_SECTIONS = ["materials", "homework"] as const satisfies readonly LessonSection[];
+export type FileSection = (typeof FILE_SECTIONS)[number];
+
+/** Vilken ruta en fil visas i: Läxa, annars Material (även äldre filer och filer från andra rutor). */
+export function sectionOf(f: { section?: string | null }): FileSection {
+  return f.section === "homework" ? "homework" : "materials";
 }
 
 /** Länkar i utskrift, PDF och mejl ska fungera länge efteråt (ett år). */

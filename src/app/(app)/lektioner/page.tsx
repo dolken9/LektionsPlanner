@@ -5,7 +5,7 @@ import { getWeekPasses, type SchedulePass } from "@/lib/schedule";
 import { CLASS_COLORS, classColorKey, passStyle, type ScheduleColors } from "@/lib/class-colors";
 import { addDays, formatShort, isoWeek, startOfWeek, todayISO, weekdayShort } from "@/lib/dates";
 import { ButtonLink, PageHeader, buttonClass, cn } from "@/components/ui";
-import { LessonCard, PlanMark, isPlanned } from "@/components/lesson-card";
+import { LessonCard, PlanMark } from "@/components/lesson-card";
 
 export const metadata = { title: "Lektioner" };
 
@@ -21,9 +21,9 @@ export default async function LessonsPage({ searchParams }: PageProps<"/lektione
   const hasWeekend = lessons.some((l) => l.lesson_date > addDays(monday, 4)) || passes.some((p) => p.day > 5);
   const days = Array.from({ length: hasWeekend ? 7 : 5 }, (_, i) => addDays(monday, i));
   const isThisWeek = monday === startOfWeek(today);
-  // Hur mycket av veckan som är planerat: lektioner med mål eller genomförande, av alla lektioner och pass.
+  // Hur mycket av veckan som är planerat: skapade lektioner av alla lektioner och pass som inte är planerade.
   const active = lessons.filter((l) => l.status !== "installd");
-  const plannedCount = active.filter((l) => isPlanned(l) || l.status === "genomford").length;
+  const plannedCount = active.length;
   const totalCount = active.length + passes.length;
 
   return (
@@ -64,7 +64,6 @@ export default async function LessonsPage({ searchParams }: PageProps<"/lektione
             </span>
           </div>
           <span className="inline-flex items-center gap-1.5"><PlanMark state="planned" /> Planerad</span>
-          <span className="inline-flex items-center gap-1.5"><PlanMark state="started" /> Påbörjad</span>
           <span className="inline-flex items-center gap-1.5"><PlanMark state="empty" /> Inte planerad</span>
           <span className="inline-flex items-center gap-1.5"><PlanMark state="done" /> Genomförd</span>
         </div>
@@ -92,7 +91,7 @@ export default async function LessonsPage({ searchParams }: PageProps<"/lektione
                 href={`/lektioner/ny?datum=${d}`}
                 className="mt-2 flex items-center justify-center gap-1 rounded-lg py-1.5 text-xs font-medium text-slate-400 dark:text-slate-500 transition hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-300"
               >
-                <Plus className="size-3.5" /> Lägg till
+                <Plus className="size-3.5" /> Lägg till lektion
               </Link>
             </div>
           );

@@ -4,7 +4,7 @@ import { useLayoutEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, Plus, Printer } from "lucide-react";
 import { Button, cn } from "@/components/ui";
-import { DownloadMenu, EmailButton } from "@/components/lesson-export";
+import { DownloadMenu } from "@/components/lesson-export";
 
 export type PrintOption = { key: string; label: string; on?: boolean };
 /** Ett färdigt urval, t.ex. "För vikarie". Avsnitt som inte nämns stängs av. */
@@ -22,8 +22,8 @@ export function PrintShell({
   lessonExport,
   children,
 }: {
-  /** För lektioner: knappar för att ladda ner och mejla med samma val som utskriften. */
-  lessonExport?: { id: string; title: string; canEmail: boolean };
+  /** För lektioner: knapp för att ladda ner med samma val som utskriften. Mejla görs från lektionen. */
+  lessonExport?: { id: string };
   backHref: string;
   /** Vad som skrivs ut, t.ex. "Lektion" eller "Områdesplanering". */
   title: string;
@@ -69,7 +69,6 @@ export function PrintShell({
             {lessonExport && (
               <div className="hidden items-center gap-2 sm:flex">
                 <DownloadMenu lessonId={lessonExport.id} options={options.filter((o) => on[o.key]).map((o) => o.key)} size="sm" />
-                <EmailButton lessonId={lessonExport.id} title={lessonExport.title} options={options.filter((o) => on[o.key]).map((o) => o.key)} canSend={lessonExport.canEmail} size="sm" />
               </div>
             )}
             <Button type="button" onClick={() => window.print()}>

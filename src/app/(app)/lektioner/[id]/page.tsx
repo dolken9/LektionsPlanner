@@ -6,7 +6,7 @@ import { getAreas, getAttachments, getLesson } from "@/lib/data";
 import { requireUser } from "@/lib/supabase/server";
 import { Attachments } from "@/components/attachments";
 import { DownloadMenu, EmailButton } from "@/components/lesson-export";
-import { sectionOf, type LessonSection } from "@/lib/attachments";
+import { sectionOf, type FileSection } from "@/lib/attachments";
 import { deleteLesson, duplicateLesson, setLessonArea, setLessonStatus } from "../../actions";
 import { LESSON_STATUS } from "@/lib/constants";
 import { formatRange, formatTime, formatWeekday, isoWeek, startOfWeek } from "@/lib/dates";
@@ -22,9 +22,9 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
   if (!lesson) notFound();
   const areaFiles = lesson.area ? await getAttachments({ kind: "area", id: lesson.area.id }) : [];
   const status = LESSON_STATUS[lesson.status as keyof typeof LESSON_STATUS];
-  const filesIn = (s: LessonSection) => files.filter((f) => sectionOf(f) === s);
+  const filesIn = (s: FileSection) => files.filter((f) => sectionOf(f) === s);
   /** Filerna i en ruta, med uppladdning direkt i rutan. */
-  const boxFiles = (s: LessonSection) => (
+  const boxFiles = (s: FileSection) => (
     <Attachments parent={{ kind: "lesson", id: lesson.id }} section={s} userId={user.id} files={filesIn(s)} compact />
   );
 
@@ -69,11 +69,13 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
             <ButtonLink href={`/utskrift/lektion/${lesson.id}`} variant="secondary"><Printer className="size-4" /> Skriv ut</ButtonLink>
             <DownloadMenu lessonId={lesson.id} />
             <EmailButton lessonId={lesson.id} title={lesson.title} canSend={!!process.env.RESEND_API_KEY} />
-            <ButtonLink href={`/lektioner/${lesson.id}/redigera`}><Pencil className="size-4" /> Redigera</ButtonLink>
           </>
         }
       />
 
+      {/* Redigera står för sig, till höger i höjd med innehållet, skilt från knapparna för utskrift och delning. */}
+      <div className="mb-6 flex flex-wrap items-center gap-3 [&>div:first-child>*]:mb-0">
+        <div className="min-w-0 flex-1">
       <ParentLink
         icon={<CalendarRange className="size-4 text-accent-600 dark:text-accent-400" />}
         label="Del av områdesplaneringen"
@@ -88,16 +90,21 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
         itemSubjectId={lesson.subject_id}
         action={setLessonArea.bind(null, lesson.id)}
       />
+        </div>
+        <ButtonLink href={`/lektioner/${lesson.id}/redigera`} className="shrink-0">
+          <Pencil className="size-4" /> Redigera
+        </ButtonLink>
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader title="Lektionens mål" />
-            <div className="space-y-3 p-5"><Prose text={lesson.goals} empty="Inga mål angivna." />{boxFiles("goals")}</div>
+            <div className="space-y-3 p-5"><Prose text={lesson.goals} empty="Inga mål angivna." /></div>
           </Card>
           <Card>
             <CardHeader title="Genomförande" />
-            <div className="space-y-3 p-5"><Prose text={lesson.content} empty="Inget genomförande planerat ännu." />{boxFiles("content")}</div>
+            <div className="space-y-3 p-5"><Prose text={lesson.content} empty="Inget genomförande planerat ännu." /></div>
           </Card>
           <Card>
             <CardHeader title="Koppling till kursplanen" description="Från Skolverket" />
@@ -126,7 +133,7 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
           </Card>
           <Card>
             <CardHeader title="Anteckningar" />
-            <div className="space-y-3 p-5"><Prose text={lesson.notes} />{boxFiles("notes")}</div>
+            <div className="space-y-3 p-5"><Prose text={lesson.notes} /></div>
           </Card>
           <Card>
             <CardHeader title="Reflektion" />
