@@ -51,7 +51,7 @@ function FileLinks({ files }: { files: ExportFile[] }) {
           {f.downloadUrl && (
             <>
               <Text style={s.fileMeta}>{"\u00a0\u00a0·\u00a0\u00a0"}</Text>
-              <Link src={f.downloadUrl} style={[s.fileMeta, { color: link, textDecoration: "underline" }]}>Ladda ner</Link>
+              <Link src={f.downloadUrl} style={[s.fileMeta, { color: link, textDecoration: "underline" }]}>Ladda ned</Link>
             </>
           )}
         </View>

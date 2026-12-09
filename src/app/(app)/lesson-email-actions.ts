@@ -18,7 +18,7 @@ function filesHtml(files: ExportFile[]) {
     .map(
       (f) =>
         `<li>${f.url ? `<a href="${esc(f.url)}">${esc(f.name)}</a>` : esc(f.name)} <span style="color:#64748b">(${formatBytes(f.size)})</span>${
-          f.downloadUrl ? ` · <a href="${esc(f.downloadUrl)}" style="color:#64748b">Ladda ner</a>` : ""
+          f.downloadUrl ? ` · <a href="${esc(f.downloadUrl)}" style="color:#64748b">Ladda ned</a>` : ""
         }</li>`,
     )
     .join("");

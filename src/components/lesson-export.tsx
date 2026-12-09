@@ -12,7 +12,7 @@ function exportUrl(lessonId: string, format: "pdf" | "word", options?: string[],
   return `/api/lektioner/${lessonId}/ladda-ner?${p}`;
 }
 
-/** "Ladda ner" med val mellan PDF (samma stil som A4-utskriften) och Word (redigerbar). */
+/** "Ladda ned" med val mellan PDF (samma stil som A4-utskriften) och Word (redigerbar). */
 export function DownloadMenu({ lessonId, options, size }: { lessonId: string; options?: string[]; size?: "sm" }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -30,7 +30,7 @@ export function DownloadMenu({ lessonId, options, size }: { lessonId: string; op
   return (
     <div ref={ref} className="relative">
       <Button type="button" variant="secondary" size={size} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <Download className="size-4" /> Ladda ner <ChevronDown className="size-3.5 opacity-60" />
+        <Download className="size-4" /> Ladda ned <ChevronDown className="size-3.5 opacity-60" />
       </Button>
       {open && (
         <div className="absolute right-0 z-30 mt-1.5 w-64 overflow-hidden rounded-xl bg-white p-1 shadow-lg ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
@@ -128,7 +128,7 @@ function EmailDialog({
       const name = decodeURIComponent(res.headers.get("Content-Disposition")?.match(/filename\*=UTF-8''([^;]+)/)?.[1] ?? "Lektion.pdf");
       const file = new File([blob], name, { type: "application/pdf" });
       const subject = `Lektion: ${title}`;
-      const body = `${message ? `${message}\n\n` : ""}Lektionsplaneringen finns i den bifogade PDF:en. Klicka på filerna i PDF:en för att öppna eller ladda ner dem.`;
+      const body = `${message ? `${message}\n\n` : ""}Lektionsplaneringen finns i den bifogade PDF:en. Klicka på filerna i PDF:en för att öppna eller ladda ned dem.`;
       // Dela-menyn (Windows, Mac, mobil) lägger PDF:en direkt i ett nytt mejl i t.ex. Outlook eller Mail.
       if (navigator.canShare?.({ files: [file] })) {
         try {
