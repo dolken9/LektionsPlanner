@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlanningShare } from "@/components/social/planning-share";
 import { notFound } from "next/navigation";
 import { BookOpenCheck, Layers, Pencil, Plus, Printer } from "lucide-react";
 import { getArea, getAttachments, getBlocks, getLessonOptions, getLessons } from "@/lib/data";
@@ -83,6 +84,7 @@ export default async function AreaPage({ params }: PageProps<"/omraden/[id]">) {
         }
         actions={
           <>
+            <PlanningShare type="area" id={area.id} />
             <ButtonLink href={`/utskrift/omrade/${area.id}`} variant="secondary"><Printer className="size-4" /> Skriv ut</ButtonLink>
             <ButtonLink href={`/omraden/${area.id}/redigera`} variant="secondary"><Pencil className="size-4" /> Redigera</ButtonLink>
             {addExisting()}

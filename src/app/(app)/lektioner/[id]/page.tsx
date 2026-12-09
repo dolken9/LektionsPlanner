@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlanningShare } from "@/components/social/planning-share";
 import { notFound } from "next/navigation";
 import { CalendarRange, CheckCircle2, Clock, Copy, Pencil, Printer, RotateCcw } from "lucide-react";
 import { getAreas, getAttachments, getLesson } from "@/lib/data";
@@ -45,6 +46,7 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
         }
         actions={
           <>
+            <PlanningShare type="lesson" id={lesson.id} />
             {lesson.status === "planerad" ? (
               <ActionButton action={setLessonStatus.bind(null, lesson.id, "genomford")}>
                 <CheckCircle2 className="size-4" /> Markera genomförd
