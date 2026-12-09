@@ -261,7 +261,7 @@ function FileRow({ file, onOpen, readOnly }: { file: AttachmentView; onOpen: () 
       ) : (
         <span className="flex items-center print:hidden">
           {file.url && (
-            <a href={downloadUrl(file)!} className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200" title="Ladda ner">
+            <a href={downloadUrl(file)!} className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200" title="Ladda ned">
               <Download className="size-4" />
             </a>
           )}
@@ -328,7 +328,7 @@ function FilePreview({ file, onClose }: { file: AttachmentView; onClose: () => v
                 <ExternalLink className="size-4" /> Öppna
               </a>
               <a href={downloadUrl(file)!} className="inline-flex h-8 items-center gap-2 rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
-                <Download className="size-4" /> Ladda ner
+                <Download className="size-4" /> Ladda ned
               </a>
             </>
           )}
@@ -376,12 +376,12 @@ function PreviewBody({ file, kind }: { file: AttachmentView; kind: ReturnType<ty
             className="absolute inset-0 size-full bg-white"
           />
           <p className="absolute bottom-0 left-0 right-0 bg-white/90 px-3 py-1 text-center text-[11px] text-slate-500 dark:bg-slate-900/90 dark:text-slate-400">
-            Förhandsvisas med Microsofts Office-visare. Fungerar det inte, ladda ner filen och öppna den i Word, PowerPoint eller Excel.
+            Förhandsvisas med Microsofts Office-visare. Fungerar det inte, ladda ned filen och öppna den i Word, PowerPoint eller Excel.
           </p>
         </>
       );
     default:
-      return <Unavailable text="Den här filtypen kan inte förhandsgranskas. Ladda ner filen för att öppna den." />;
+      return <Unavailable text="Den här filtypen kan inte förhandsgranskas. Ladda ned filen för att öppna den." />;
   }
 }
 

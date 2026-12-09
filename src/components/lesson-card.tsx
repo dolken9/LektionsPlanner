@@ -48,6 +48,7 @@ export function LessonCard({ lesson, compact = false, borderClass }: { lesson: L
           <span className="inline-flex items-center gap-1">
             <Clock className="size-3" />
             {formatTime(lesson.start_time)}
+            {lesson.duration_minutes ? `–${endTime(lesson.start_time, lesson.duration_minutes)}` : ""}
           </span>
         )}
         {lesson.subject && <span className="truncate">{lesson.subject.name}</span>}
@@ -62,4 +63,11 @@ export function LessonCard({ lesson, compact = false, borderClass }: { lesson: L
       )}
     </Link>
   );
+}
+
+/** Sluttid utifrån starttid och längd, t.ex. "08:30" + 60 min = "09:30". */
+function endTime(start: string, minutes: number) {
+  const [h, m] = start.slice(0, 5).split(":").map(Number);
+  const total = h * 60 + m + minutes;
+  return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }

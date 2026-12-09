@@ -48,7 +48,7 @@ function fileParagraphs(files: ExportFile[]) {
     children.push(new TextRun({ text: `  (${formatBytes(f.size)})`, color: SLATE500, font: FONT, size: 18 }));
     if (f.downloadUrl) {
       children.push(new TextRun({ text: "  ·  ", color: SLATE500, font: FONT, size: 18 }));
-      children.push(new ExternalHyperlink({ link: f.downloadUrl, children: [new TextRun({ text: "Ladda ner", color: LINK, underline: {}, font: FONT, size: 18 })] }));
+      children.push(new ExternalHyperlink({ link: f.downloadUrl, children: [new TextRun({ text: "Ladda ned", color: LINK, underline: {}, font: FONT, size: 18 })] }));
     }
     return new Paragraph({ bullet: { level: 0 }, spacing: { after: 20 }, children });
   });

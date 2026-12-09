@@ -69,13 +69,13 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
             <ButtonLink href={`/utskrift/lektion/${lesson.id}`} variant="secondary"><Printer className="size-4" /> Skriv ut</ButtonLink>
             <DownloadMenu lessonId={lesson.id} />
             <EmailButton lessonId={lesson.id} title={lesson.title} canSend={!!process.env.RESEND_API_KEY} />
+            {/* Redigera står för sig längst till höger, skilt från knapparna för utskrift och delning. */}
+            <span aria-hidden className="mx-1 hidden w-px self-stretch bg-slate-200 sm:block dark:bg-slate-700" />
+            <ButtonLink href={`/lektioner/${lesson.id}/redigera`}><Pencil className="size-4" /> Redigera</ButtonLink>
           </>
         }
       />
 
-      {/* Redigera står för sig, till höger i höjd med innehållet, skilt från knapparna för utskrift och delning. */}
-      <div className="mb-6 flex flex-wrap items-center gap-3 [&>div:first-child>*]:mb-0">
-        <div className="min-w-0 flex-1">
       <ParentLink
         icon={<CalendarRange className="size-4 text-accent-600 dark:text-accent-400" />}
         label="Del av områdesplaneringen"
@@ -90,11 +90,6 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
         itemSubjectId={lesson.subject_id}
         action={setLessonArea.bind(null, lesson.id)}
       />
-        </div>
-        <ButtonLink href={`/lektioner/${lesson.id}/redigera`} className="shrink-0">
-          <Pencil className="size-4" /> Redigera
-        </ButtonLink>
-      </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
@@ -110,6 +105,17 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
             <CardHeader title="Koppling till kursplanen" description="Från Skolverket" />
             <div className="p-5"><LinkedSyllabus content={lesson.central_content} criteria={lesson.grading_criteria} /></div>
           </Card>
+          {/* Anteckningar och reflektion bredvid varandra under kursplanen, så att man slipper scrolla. */}
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Card>
+            <CardHeader title="Anteckningar" />
+            <div className="space-y-3 p-5"><Prose text={lesson.notes} /></div>
+            </Card>
+            <Card>
+            <CardHeader title="Reflektion" />
+            <div className="p-5"><Prose text={lesson.reflection} empty="Skriv en reflektion efter lektionen via Redigera." /></div>
+            </Card>
+          </div>
         </div>
         <div className="space-y-6">
           <Card>
@@ -130,14 +136,6 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
           <Card>
             <CardHeader title="Läxa" />
             <div className="space-y-3 p-5"><Prose text={lesson.homework} empty="Ingen läxa." />{boxFiles("homework")}</div>
-          </Card>
-          <Card>
-            <CardHeader title="Anteckningar" />
-            <div className="space-y-3 p-5"><Prose text={lesson.notes} /></div>
-          </Card>
-          <Card>
-            <CardHeader title="Reflektion" />
-            <div className="p-5"><Prose text={lesson.reflection} empty="Skriv en reflektion efter lektionen via Redigera." /></div>
           </Card>
         </div>
       </div>
