@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, BookOpenCheck, CalendarRange, Layers, Plus } from "lucide-react";
-import { getAreas, getBlocks, getLessons, getProfile, countLessonsByArea } from "@/lib/data";
-import { addDays, daysBetween, formatRange, formatWeekday, isoWeek, schoolYear, startOfWeek, todayISO } from "@/lib/dates";
+import { getAreas, getBlocks, getLessons, getProfile, getScheduleColors, countLessonsByArea } from "@/lib/data";
+import { getWeekPasses } from "@/lib/schedule";
+import { addDays, daysBetween, formatRange, formatTime, formatWeekday, isoWeek, schoolYear, startOfWeek, todayISO } from "@/lib/dates";
+import { CLASS_COLORS, classColorKey } from "@/lib/class-colors";
+import { PassCard, PlannedPassCard, passFor } from "@/components/schedule-cards";
 import { ButtonLink, Card, CardHeader, EmptyState } from "@/components/ui";
 import { LessonCard } from "@/components/lesson-card";
 import { SubjectTag } from "@/components/bits";
@@ -25,14 +28,22 @@ export default async function OverviewPage() {
   const today = todayISO();
   const week = startOfWeek(today);
   const sy = schoolYear(today);
-  const [lessons, areas, blocks, counts] = await Promise.all([
+  const [lessons, areas, blocks, counts, weekPasses, colors] = await Promise.all([
     getLessons({ from: today, to: addDays(today, 13), limit: 40 }),
     getAreas(),
     getBlocks(),
     countLessonsByArea(),
+    getWeekPasses(week),
+    getScheduleColors(),
   ]);
 
   const todays = lessons.filter((l) => l.lesson_date === today);
+  // Dagens lektioner och pass i samma stil som veckovyn, i tidsordning.
+  const todayPasses = weekPasses.filter((p) => p.date === today);
+  const todayItems = [
+    ...todays.map((l) => ({ time: l.start_time?.slice(0, 5) ?? "", lesson: l, pass: passFor(l, todayPasses) })),
+    ...todayPasses.filter((p) => !todays.some((l) => passFor(l, [p]))).map((p) => ({ time: p.start, lesson: null, pass: p })),
+  ].sort((a, b) => a.time.localeCompare(b.time));
   const upcoming = lessons.filter((l) => l.lesson_date > today).slice(0, 8);
   const activeAreas = areas.filter((a) => a.start_date <= today && a.end_date >= today && a.status !== "klar");
   const nextAreas = areas.filter((a) => a.start_date > today).slice(0, 3);
@@ -90,11 +101,11 @@ export default async function OverviewPage() {
         <Card className="lg:col-span-2">
           <CardHeader
             title="Idag"
-            description={todays.length ? `${todays.length} lektion${todays.length > 1 ? "er" : ""}` : undefined}
+            description={todayItems.length ? `${todayItems.length} lektion${todayItems.length > 1 ? "er" : ""}` : undefined}
             action={<Link href={`/lektioner?vecka=${week}`} className="text-sm font-medium text-accent-600 dark:text-accent-400 hover:text-accent-500 dark:hover:text-accent-400">Veckovy →</Link>}
           />
           <div className="p-5">
-            {todays.length === 0 ? (
+            {todayItems.length === 0 ? (
               <EmptyState
                 icon={<BookOpenCheck className="size-5" />}
                 title="Inga lektioner idag"
@@ -102,7 +113,22 @@ export default async function OverviewPage() {
                 action={<ButtonLink href={`/lektioner/ny?datum=${today}`} size="sm"><Plus className="size-4" /> Planera lektion</ButtonLink>}
               />
             ) : (
-              <div className="grid gap-2 sm:grid-cols-2">{todays.map((l) => <LessonCard key={l.id} lesson={l} />)}</div>
+              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                {todayItems.map((item) =>
+                  item.lesson && item.pass ? (
+                    <PlannedPassCard key={item.lesson.id} lesson={item.lesson} pass={item.pass} colors={colors} />
+                  ) : item.lesson ? (
+                    <LessonCard
+                      key={item.lesson.id}
+                      lesson={item.lesson}
+                      compact
+                      borderClass={colors.by === "class" && item.lesson.classes[0] ? CLASS_COLORS[classColorKey(item.lesson.classes[0].name, colors.classColors)].border : undefined}
+                    />
+                  ) : (
+                    <PassCard key={item.pass!.id} pass={item.pass!} colors={colors} />
+                  ),
+                )}
+              </div>
             )}
             {upcoming.length > 0 && (
               <div className="mt-6">
@@ -112,7 +138,12 @@ export default async function OverviewPage() {
                     <li key={l.id}>
                       <Link href={`/lektioner/${l.id}`} className="flex items-center gap-3 py-2.5 text-sm hover:text-accent-700 dark:hover:text-accent-300">
                         <span className={`size-2 shrink-0 rounded-full ${color(l.subject?.color).dot}`} />
-                        <span className="w-28 shrink-0 text-slate-500 dark:text-slate-400">{formatWeekday(l.lesson_date).split(" ").slice(0, 2).join(" ")}</span>
+                        <span className="w-48 shrink-0 text-slate-500 dark:text-slate-400">
+                          {formatWeekday(l.lesson_date)}
+                          {l.start_time ? ` ${formatTime(l.start_time)}` : ""}
+                        </span>
+                        {l.subject && <span className="shrink-0 text-slate-600 dark:text-slate-300">{l.subject.name}</span>}
+                        {l.classes.length > 0 && <span className="shrink-0 font-semibold text-slate-600 dark:text-slate-300">{l.classes.map((c) => c.name).join(", ")}</span>}
                         <span className="truncate font-medium">{l.title}</span>
                         <span className="ml-auto hidden truncate text-xs text-slate-400 dark:text-slate-500 sm:block">{l.area?.title}</span>
                       </Link>
