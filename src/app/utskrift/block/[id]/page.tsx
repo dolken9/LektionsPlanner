@@ -1,4 +1,3 @@
-import { LONG_LINK_SECONDS } from "@/lib/attachments";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAreas, getAttachments, getBlock, getLessons } from "@/lib/data";
@@ -12,7 +11,7 @@ export const metadata: Metadata = { title: "Skriv ut block" };
 
 export default async function PrintBlockPage({ params }: PageProps<"/utskrift/block/[id]">) {
   const { id } = await params;
-  const [block, allAreas, files] = await Promise.all([getBlock(id), getAreas({ blockId: id }), getAttachments({ kind: "block", id }, LONG_LINK_SECONDS)]);
+  const [block, allAreas, files] = await Promise.all([getBlock(id), getAreas({ blockId: id }), getAttachments({ kind: "block", id })]);
   if (!block) notFound();
   const lessons = allAreas.length ? await getLessons() : [];
   const byArea = new Map<string, typeof lessons>();

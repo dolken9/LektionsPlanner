@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Json } from "@/lib/database.types";
 import type { CentralContentRef, CriteriaRef } from "@/lib/constants";
-import { downloadUrl, formatBytes, type AttachmentView } from "@/lib/attachments";
+import { formatBytes, type AttachmentView } from "@/lib/attachments";
 import { cn } from "@/components/ui";
 
 /** Sidhuvud på utskriften. */
@@ -100,30 +100,14 @@ export function PrintSyllabus({ content, criteria, opt = "kursplan" }: { content
   );
 }
 
-/**
- * Filer som klickbara länkar (öppna, eller ladda ner). Länkarna följer med när sidan sparas som PDF.
- * Med `opt` döljs listan när läraren väljer bort filer.
- */
+/** Filerna som en lista med namn och storlek (inga länkar på papperet). Med `opt` döljs listan när läraren väljer bort filer. */
 export function PrintFileLinks({ files, opt = "filer" }: { files: AttachmentView[]; opt?: string }) {
   if (!files.length) return null;
   return (
     <ul data-opt={opt} className="mt-1 ml-5 list-disc text-sm">
       {files.map((f) => (
         <li key={f.id}>
-          {f.url ? (
-            <a href={f.url} target="_blank" rel="noopener noreferrer" className="text-sky-700 underline decoration-sky-300 underline-offset-2 hover:decoration-sky-700">
-              {f.name}
-            </a>
-          ) : (
-            f.name
-          )}{" "}
-          <span className="text-slate-500">({formatBytes(f.sizeBytes)})</span>
-          {f.url && (
-            <>
-              <span className="text-slate-400"> · </span>
-              <a href={downloadUrl(f)!} className="text-xs text-slate-500 underline underline-offset-2 hover:text-slate-800">Ladda ner</a>
-            </>
-          )}
+          {f.name} <span className="text-slate-500">({formatBytes(f.sizeBytes)})</span>
         </li>
       ))}
     </ul>

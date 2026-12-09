@@ -1,20 +1,15 @@
 import Link from "next/link";
-import { Check, CircleDashed, Clock, X } from "lucide-react";
+import { Check, Clock, X } from "lucide-react";
 import type { LessonWithRefs } from "@/lib/data";
 import { color, LESSON_STATUS } from "@/lib/constants";
 import { formatTime } from "@/lib/dates";
 import { cn } from "@/components/ui";
 
-/** En lektion räknas som planerad när den har mål eller genomförande ifyllt. */
-export function isPlanned(lesson: { goals: string | null; content: string | null }) {
-  return !!(lesson.goals?.trim() || lesson.content?.trim());
-}
-
 /**
  * Liten markering i kortets hörn så att man ser direkt i schemat vad som är klart:
- * fylld bock = planerad, grön bock = genomförd, streckad ring = påbörjad eller inte planerad.
+ * fylld bock = planerad, grön bock = genomförd, tom ring = pass i schemat som inte är planerat än.
  */
-export function PlanMark({ state, className }: { state: "planned" | "done" | "started" | "empty" | "cancelled"; className?: string }) {
+export function PlanMark({ state, className }: { state: "planned" | "done" | "empty" | "cancelled"; className?: string }) {
   const base = "grid size-[18px] shrink-0 place-items-center rounded-full";
   switch (state) {
     case "done":
@@ -23,8 +18,6 @@ export function PlanMark({ state, className }: { state: "planned" | "done" | "st
       return <span title="Planerad" aria-label="Planerad" className={cn(base, "bg-accent-600 text-white dark:bg-accent-400 dark:text-slate-950", className)}><Check className="size-3" strokeWidth={3.5} /></span>;
     case "cancelled":
       return <span title="Inställd" aria-label="Inställd" className={cn(base, "bg-slate-300 text-white dark:bg-slate-600", className)}><X className="size-3" strokeWidth={3.5} /></span>;
-    case "started":
-      return <span title="Påbörjad: mål och genomförande saknas" aria-label="Påbörjad" className={cn(base, "text-amber-500", className)}><CircleDashed className="size-[18px]" strokeWidth={2.5} /></span>;
     default:
       return <span title="Inte planerad" aria-label="Inte planerad" className={cn(base, "ring-[1.5px] ring-inset ring-slate-400/70 dark:ring-slate-500", className)} />;
   }
@@ -33,7 +26,7 @@ export function PlanMark({ state, className }: { state: "planned" | "done" | "st
 export function lessonPlanState(lesson: LessonWithRefs) {
   if (lesson.status === "genomford") return "done" as const;
   if (lesson.status === "installd") return "cancelled" as const;
-  return isPlanned(lesson) ? ("planned" as const) : ("started" as const);
+  return "planned" as const;
 }
 
 /** `borderClass` ersätter ämnesfärgen på kanten, t.ex. med klassens färg i schemat. */
