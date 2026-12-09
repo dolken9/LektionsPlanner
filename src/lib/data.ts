@@ -2,6 +2,7 @@ import "server-only";
 import { requireUser } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/database.types";
 import type { ScheduleColors } from "@/lib/class-colors";
+import { ATTACHMENT_BUCKET, PARENT_COLUMN, type AttachmentParent, type AttachmentView } from "@/lib/attachments";
 
 export type Subject = Tables<"subjects">;
 export type Block = Tables<"blocks">;
@@ -130,4 +131,32 @@ export async function getScheduleColors(): Promise<ScheduleColors> {
     by: profile?.schedule_color_by === "class" ? "class" : "subject",
     classColors: Object.fromEntries((rows ?? []).map((r) => [r.class_key, r.color])),
   };
+}
+
+// ---------- Bifogade filer ----------
+
+export type { AttachmentView } from "@/lib/attachments";
+
+/** Filer för ett block, en områdesplanering eller en lektion, med länkar som gäller en timme. */
+export async function getAttachments(parent: AttachmentParent): Promise<AttachmentView[]> {
+  const { supabase } = await requireUser();
+  const { data } = await supabase
+    .from("attachments")
+    .select("*")
+    .eq(PARENT_COLUMN[parent.kind], parent.id)
+    .order("created_at");
+  const rows = data ?? [];
+  if (!rows.length) return [];
+  const { data: signed } = await supabase.storage
+    .from(ATTACHMENT_BUCKET)
+    .createSignedUrls(rows.map((r) => r.storage_path), 60 * 60);
+  const urls = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    mimeType: r.mime_type,
+    sizeBytes: r.size_bytes,
+    createdAt: r.created_at,
+    url: urls.get(r.storage_path) ?? null,
+  }));
 }
