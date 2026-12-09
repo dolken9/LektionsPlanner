@@ -1,0 +1,59 @@
+/** Hjälpfunktioner för bifogade filer (används både på servern och i webbläsaren). */
+
+export const ATTACHMENT_BUCKET = "attachments";
+/** Samma gräns som Storage-hinken (50 MB). */
+export const MAX_ATTACHMENT_BYTES = 50 * 1024 * 1024;
+export const MAX_FILES_PER_UPLOAD = 20;
+
+export type AttachmentParent = { kind: "block" | "area" | "lesson"; id: string };
+
+export const PARENT_COLUMN = { block: "block_id", area: "area_plan_id", lesson: "lesson_id" } as const;
+
+/** En fil som visas i appen, med en tidsbegränsad länk. */
+export type AttachmentView = {
+  id: string;
+  name: string;
+  mimeType: string | null;
+  sizeBytes: number;
+  createdAt: string;
+  url: string | null;
+};
+
+export type PreviewKind = "image" | "pdf" | "video" | "audio" | "text" | "office" | "none";
+
+const OFFICE_EXT = ["doc", "docx", "ppt", "pptx", "pps", "ppsx", "xls", "xlsx", "odt", "odp", "ods"];
+const TEXT_EXT = ["txt", "md", "csv", "json"];
+
+export function extension(name: string) {
+  const i = name.lastIndexOf(".");
+  return i > 0 ? name.slice(i + 1).toLowerCase() : "";
+}
+
+export function previewKind(name: string, mime: string | null): PreviewKind {
+  const m = (mime ?? "").toLowerCase();
+  const ext = extension(name);
+  if (m.startsWith("image/") && m !== "image/tiff") return "image";
+  if (m === "application/pdf" || ext === "pdf") return "pdf";
+  if (m.startsWith("video/")) return "video";
+  if (m.startsWith("audio/")) return "audio";
+  if (OFFICE_EXT.includes(ext)) return "office";
+  if (m.startsWith("text/") || TEXT_EXT.includes(ext)) return "text";
+  return "none";
+}
+
+export function formatBytes(n: number) {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${Math.round(n / 1024)} kB`;
+  return `${(n / (1024 * 1024)).toFixed(n < 10 * 1024 * 1024 ? 1 : 0).replace(".", ",")} MB`;
+}
+
+/** Gör ett filnamn säkert som sökväg i Storage (å/ä/ö blir a/a/o, mellanslag blir bindestreck). */
+export function safeStorageName(name: string) {
+  const cleaned = name
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^A-Za-z0-9._-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^[-.]+|-+$/g, "");
+  return (cleaned || "fil").slice(-120);
+}

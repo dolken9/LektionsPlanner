@@ -7,6 +7,7 @@ import { GRADE_SPANS, SKOLVERKET_SUBJECTS, COLOR_KEYS, type GradeSpan } from "@/
 import type { Database, Json } from "@/lib/database.types";
 import { normalizeHost } from "@/lib/skola24";
 import { safeHtml } from "@/lib/skolverket";
+import { ATTACHMENT_BUCKET, PARENT_COLUMN, type AttachmentParent } from "@/lib/attachments";
 
 export type FormState = { error?: string; ok?: boolean } | undefined;
 
@@ -258,6 +259,14 @@ function classIds(fd: FormData) {
   return fd.getAll("class_ids").map(String).filter(Boolean);
 }
 
+type Supabase = Awaited<ReturnType<typeof requireUser>>["supabase"];
+
+/** Tar bort filerna i Storage för en planering som ska raderas (raderna försvinner via cascade). */
+async function removeAttachmentFiles(supabase: Supabase, kind: AttachmentParent["kind"], id: string) {
+  const { data } = await supabase.from("attachments").select("storage_path").eq(PARENT_COLUMN[kind], id);
+  if (data?.length) await supabase.storage.from(ATTACHMENT_BUCKET).remove(data.map((r) => r.storage_path));
+}
+
 // ---------- Block ----------
 
 export async function saveBlock(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -286,6 +295,7 @@ export async function saveBlock(_prev: FormState, fd: FormData): Promise<FormSta
 
 export async function deleteBlock(id: string) {
   const { supabase } = await requireUser();
+  await removeAttachmentFiles(supabase, "block", id);
   await supabase.from("blocks").delete().eq("id", id);
   revalidatePath("/", "layout");
   redirect("/block");
@@ -325,6 +335,7 @@ export async function saveArea(_prev: FormState, fd: FormData): Promise<FormStat
 
 export async function deleteArea(id: string) {
   const { supabase } = await requireUser();
+  await removeAttachmentFiles(supabase, "area", id);
   await supabase.from("area_plans").delete().eq("id", id);
   revalidatePath("/", "layout");
   redirect("/omraden");
@@ -385,13 +396,27 @@ export async function duplicateLesson(id: string) {
   if (data) {
     const { data: links } = await supabase.from("lesson_classes").select("class_id").eq("lesson_id", id);
     if (links?.length) await supabase.from("lesson_classes").insert(links.map((x) => ({ lesson_id: data.id, class_id: x.class_id })));
+    await copyAttachments(supabase, id, data.id);
   }
   revalidatePath("/", "layout");
   if (data) redirect(`/lektioner/${data.id}/redigera`);
 }
 
+/** Kopierar en lektions filer till en ny lektion (vid duplicering). */
+async function copyAttachments(supabase: Supabase, fromLessonId: string, toLessonId: string) {
+  const { data: files } = await supabase.from("attachments").select("*").eq("lesson_id", fromLessonId);
+  for (const f of files ?? []) {
+    const parts = f.storage_path.split("/");
+    const path = [parts[0], crypto.randomUUID(), parts.at(-1)].join("/");
+    const { error } = await supabase.storage.from(ATTACHMENT_BUCKET).copy(f.storage_path, path);
+    if (error) continue;
+    await supabase.from("attachments").insert({ lesson_id: toLessonId, storage_path: path, name: f.name, mime_type: f.mime_type, size_bytes: f.size_bytes });
+  }
+}
+
 export async function deleteLesson(id: string) {
   const { supabase } = await requireUser();
+  await removeAttachmentFiles(supabase, "lesson", id);
   await supabase.from("lessons").delete().eq("id", id);
   revalidatePath("/", "layout");
   redirect("/lektioner");

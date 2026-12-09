@@ -8,6 +8,8 @@ En webbapp för lärare i grundskolan (F–3, 4–6 och 7–9) som vill planera 
 - **Skolverket inbyggt** – centralt innehåll, betygskriterier och syfte hämtas från Skolverkets öppna
   Syllabus-API och kan kopplas till planeringar med ett klick.
 - **Skapa schema** – läraren väljer kommun och skola i Skola24, öppnar klassernas scheman och klickar på sina egna lektioner för att bygga ett eget veckoschema. Passen syns i veckovyn, och ett klick skapar en lektion med datum, tid, ämne och klass ifyllda.
+- **Filer i planeringarna** – ladda upp presentationer, arbetsblad, bilder, PDF:er och filmer till block, områden och lektioner. Filerna kan förhandsgranskas och visas i helskärm för klassen, och områdets filer syns i dess lektioner.
+- **Utskrift** – en ren utskriftsvy för block, områdesplaneringar och lektioner, där läraren väljer vad som ska med.
 - **Inloggning** med e-post och lösenord (Supabase Auth). Microsoft-inloggning finns färdigbyggd men är avstängd tills vidare. Varje lärare ser bara sina egna planeringar (Row Level Security).
 
 ## Teknik
@@ -35,6 +37,7 @@ Schemat finns i [`supabase/migrations`](supabase/migrations) och är redan appli
 | `blocks` | Blockplaneringar med start- och slutdatum |
 | `area_plans` | Områdesplaneringar (valfritt kopplade till ett block) |
 | `lessons` | Lektioner (kopplade till en områdesplanering) |
+| `attachments` | Filer som laddats upp till block, områdesplaneringar och lektioner (själva filerna ligger i Storage-hinken `attachments`) |
 | `schedule_slots` | Lärarens eget veckoschema (dag, tid, ämne, klass), byggt från klassernas scheman i Skola24 |
 
 Alla tabeller har RLS: en lärare kan bara läsa och ändra rader där `user_id` är hens eget id, och kan bara koppla till sina egna ämnen, block och områden.

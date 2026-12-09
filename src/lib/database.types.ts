@@ -59,6 +59,12 @@ export type Database = {
         Update: {area_plan_id?: string; class_id?: string; user_id?: string }
         Relationships: [{ foreignKeyName: "area_plan_classes_area_plan_id_fkey"; columns: ["area_plan_id"]; isOneToOne: false; referencedRelation: "area_plans"; referencedColumns: ["id"] }, { foreignKeyName: "area_plan_classes_class_id_fkey"; columns: ["class_id"]; isOneToOne: false; referencedRelation: "classes"; referencedColumns: ["id"] }]
       }
+      attachments: {
+        Row: {id: string; user_id: string; block_id: string | null; area_plan_id: string | null; lesson_id: string | null; storage_path: string; name: string; mime_type: string | null; size_bytes: number; created_at: string }
+        Insert: {id?: string; user_id?: string; block_id?: string | null; area_plan_id?: string | null; lesson_id?: string | null; storage_path: string; name: string; mime_type?: string | null; size_bytes?: number; created_at?: string }
+        Update: {id?: string; user_id?: string; block_id?: string | null; area_plan_id?: string | null; lesson_id?: string | null; storage_path?: string; name?: string; mime_type?: string | null; size_bytes?: number; created_at?: string }
+        Relationships: [{ foreignKeyName: "attachments_block_id_fkey"; columns: ["block_id"]; isOneToOne: false; referencedRelation: "blocks"; referencedColumns: ["id"] }, { foreignKeyName: "attachments_area_plan_id_fkey"; columns: ["area_plan_id"]; isOneToOne: false; referencedRelation: "area_plans"; referencedColumns: ["id"] }, { foreignKeyName: "attachments_lesson_id_fkey"; columns: ["lesson_id"]; isOneToOne: false; referencedRelation: "lessons"; referencedColumns: ["id"] }]
+      }
       achievements: {
         Row: {user_id: string; key: string; earned_at: string; seen_at: string | null }
         Insert: {user_id?: string; key: string; earned_at?: string; seen_at?: string | null }
