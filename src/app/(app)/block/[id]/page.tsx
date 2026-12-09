@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { PlanningShare } from "@/components/social/planning-share";
 import { notFound } from "next/navigation";
-import { CalendarRange, Pencil, Plus } from "lucide-react";
-import { countLessonsByArea, getAreas, getBlock } from "@/lib/data";
+import { CalendarRange, Pencil, Plus, Printer } from "lucide-react";
+import { countLessonsByArea, getAreas, getAttachments, getBlock } from "@/lib/data";
+import { requireUser } from "@/lib/supabase/server";
+import { Attachments } from "@/components/attachments";
 import { deleteBlock, linkAreasToBlock } from "../../actions";
 import { formatRange, termOf } from "@/lib/dates";
 import { ButtonLink, Card, CardHeader, EmptyState, PageHeader } from "@/components/ui";
@@ -14,7 +16,13 @@ import { AddExisting, UnlinkButton, type LinkCandidate } from "@/components/link
 
 export default async function BlockPage({ params }: PageProps<"/block/[id]">) {
   const { id } = await params;
-  const [block, allAreas, counts] = await Promise.all([getBlock(id), getAreas(), countLessonsByArea()]);
+  const [block, allAreas, counts, files, { user }] = await Promise.all([
+    getBlock(id),
+    getAreas(),
+    countLessonsByArea(),
+    getAttachments({ kind: "block", id }),
+    requireUser(),
+  ]);
   if (!block) notFound();
   const areas = allAreas.filter((a) => a.block_id === block.id);
   const candidates: LinkCandidate[] = allAreas
@@ -60,6 +68,7 @@ export default async function BlockPage({ params }: PageProps<"/block/[id]">) {
         actions={
           <>
             <PlanningShare type="block" id={block.id} />
+            <ButtonLink href={`/utskrift/block/${block.id}`} variant="secondary"><Printer className="size-4" /> Skriv ut</ButtonLink>
             <ButtonLink href={`/block/${block.id}/redigera`} variant="secondary"><Pencil className="size-4" /> Redigera</ButtonLink>
             {addExisting()}
             <ButtonLink href={`/omraden/ny?block=${block.id}`}><Plus className="size-4" /> Ny områdesplanering</ButtonLink>
@@ -73,6 +82,13 @@ export default async function BlockPage({ params }: PageProps<"/block/[id]">) {
           <div className="p-5"><Prose text={block.description} /></div>
         </Card>
       )}
+
+      <Card className="mb-6">
+        <CardHeader title="Filer" />
+        <div className="p-5">
+          <Attachments parent={{ kind: "block", id: block.id }} userId={user.id} files={files} emptyText="Inga filer ännu. Lägg till t.ex. en terminsplanering eller lokal pedagogisk planering." />
+        </div>
+      </Card>
 
       {areas.length > 0 && (
         <Card className="mb-6 p-5">
