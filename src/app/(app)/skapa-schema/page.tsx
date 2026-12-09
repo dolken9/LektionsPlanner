@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { Check, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
-import { getClasses, getProfile, getScheduleSlots, getSubjects, type ScheduleSlot } from "@/lib/data";
+import { getClasses, getProfile, getScheduleColors, getScheduleSlots, getSubjects, type ScheduleSlot } from "@/lib/data";
 import { addDays, formatShort, isoWeek, startOfWeek, todayISO } from "@/lib/dates";
 import { getClassSchedule, getClasses as getSkola24Classes, rateLimit, Skola24Error, type Skola24Class, type Skola24Lesson } from "@/lib/skola24";
 import { isoWeekYear, matchClass, matchSubject } from "@/lib/schedule";
 import { removeScheduleSlot } from "../actions";
 import { Alert, Card, PageHeader, buttonClass, cn } from "@/components/ui";
-import { categoryStyle } from "@/lib/subject-colors";
+import { passStyle } from "@/lib/class-colors";
 import { SchoolForm } from "./school-form";
 import { ClassPicker } from "./class-picker";
 import { ClassSchedule } from "./class-schedule";
+import { ScheduleColorSettings } from "./schedule-colors";
 
 export const metadata = { title: "Skapa schema" };
 
@@ -39,7 +40,7 @@ const sameSlot = (s: ScheduleSlot, l: Skola24Lesson, className: string) =>
 
 export default async function CreateSchedulePage({ searchParams }: PageProps<"/skapa-schema">) {
   const sp = await searchParams;
-  const [{ profile, user }, slots, subjects, myClasses] = await Promise.all([getProfile(), getScheduleSlots(), getSubjects(), getClasses()]);
+  const [{ profile, user }, slots, subjects, myClasses, colors] = await Promise.all([getProfile(), getScheduleSlots(), getSubjects(), getClasses(), getScheduleColors()]);
   const host = profile?.skola24_host ?? "";
   const unitGuid = profile?.skola24_unit_guid ?? "";
   const hasSchool = Boolean(host && unitGuid);
@@ -155,15 +156,18 @@ export default async function CreateSchedulePage({ searchParams }: PageProps<"/s
           <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
             {slots.length === 0 ? "Du har inte lagt till några lektioner än." : `${slots.length} ${slots.length === 1 ? "lektion" : "lektioner"} i veckan.`}
           </p>
+          {slots.length > 0 && <ScheduleColorSettings classNames={slots.map((s) => s.class_name)} colors={colors} />}
           {slots.length > 0 && (
             <div className="grid gap-3 md:grid-cols-5">
               {[1, 2, 3, 4, 5, 6, 7].filter((d) => d <= 5 || slots.some((s) => s.weekday === d)).map((d) => (
                 <div key={d}>
                   <div className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-300">{WEEKDAYS[d - 1]}</div>
                   <div className="space-y-2">
-                    {slots.filter((s) => s.weekday === d).map((s) => (
-                      <form key={s.id} action={removeScheduleSlot} className={cn("relative flex items-start justify-between gap-2 overflow-hidden rounded-xl py-2 pl-3.5 pr-2.5 text-xs ring-1", categoryStyle(s.title).card)}>
-                        <span className={cn("absolute inset-y-0 left-0 w-1", categoryStyle(s.title).bar)} />
+                    {slots.filter((s) => s.weekday === d).map((s) => {
+                      const style = passStyle(s.title, s.class_name, colors);
+                      return (
+                      <form key={s.id} action={removeScheduleSlot} className={cn("relative flex items-start justify-between gap-2 overflow-hidden rounded-xl py-2 pl-3.5 pr-2.5 text-xs ring-1", style.card)}>
+                        <span className={cn("absolute inset-y-0 left-0 w-1", style.bar)} />
                         <input type="hidden" name="id" value={s.id} />
                         <div>
                           <div className="text-slate-500 dark:text-slate-400">{s.start_time.slice(0, 5)}–{s.end_time.slice(0, 5)}</div>
@@ -171,7 +175,8 @@ export default async function CreateSchedulePage({ searchParams }: PageProps<"/s
                         </div>
                         <button type="submit" className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400" aria-label="Ta bort"><Trash2 className="size-3.5" /></button>
                       </form>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               ))}

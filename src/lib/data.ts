@@ -1,6 +1,7 @@
 import "server-only";
 import { requireUser } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/database.types";
+import type { ScheduleColors } from "@/lib/class-colors";
 import { ATTACHMENT_BUCKET, PARENT_COLUMN, type AttachmentParent, type AttachmentView } from "@/lib/attachments";
 
 export type Subject = Tables<"subjects">;
@@ -117,6 +118,19 @@ export async function getScheduleSlots(): Promise<ScheduleSlot[]> {
   const { supabase } = await requireUser();
   const { data } = await supabase.from("schedule_slots").select("*").order("weekday").order("start_time");
   return data ?? [];
+}
+
+/** Hur lärarens schema färgas (efter ämne eller klass) och de klassfärger läraren har valt. */
+export async function getScheduleColors(): Promise<ScheduleColors> {
+  const { supabase } = await requireUser();
+  const [{ data: profile }, { data: rows }] = await Promise.all([
+    supabase.from("profiles").select("schedule_color_by").maybeSingle(),
+    supabase.from("class_colors").select("class_key, color"),
+  ]);
+  return {
+    by: profile?.schedule_color_by === "class" ? "class" : "subject",
+    classColors: Object.fromEntries((rows ?? []).map((r) => [r.class_key, r.color])),
+  };
 }
 
 // ---------- Bifogade filer ----------

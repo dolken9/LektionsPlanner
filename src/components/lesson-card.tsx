@@ -5,7 +5,8 @@ import { color, LESSON_STATUS } from "@/lib/constants";
 import { formatTime } from "@/lib/dates";
 import { cn } from "@/components/ui";
 
-export function LessonCard({ lesson, compact = false }: { lesson: LessonWithRefs; compact?: boolean }) {
+/** `borderClass` ersätter ämnesfärgen på kanten, t.ex. med klassens färg i schemat. */
+export function LessonCard({ lesson, compact = false, borderClass }: { lesson: LessonWithRefs; compact?: boolean; borderClass?: string }) {
   const c = color(lesson.subject?.color);
   const status = LESSON_STATUS[lesson.status as keyof typeof LESSON_STATUS];
   return (
@@ -13,7 +14,7 @@ export function LessonCard({ lesson, compact = false }: { lesson: LessonWithRefs
       href={`/lektioner/${lesson.id}`}
       className={cn(
         "group block rounded-lg border-l-[3px] bg-white dark:bg-slate-900 px-3 py-2 shadow-sm ring-1 ring-slate-200 dark:ring-slate-800 transition hover:shadow-md hover:ring-slate-300 dark:hover:ring-slate-700",
-        c.border,
+        borderClass ?? c.border,
         lesson.status === "installd" && "opacity-60",
       )}
     >

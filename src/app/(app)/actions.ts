@@ -7,6 +7,7 @@ import { GRADE_SPANS, SKOLVERKET_SUBJECTS, COLOR_KEYS, type GradeSpan } from "@/
 import type { Database, Json } from "@/lib/database.types";
 import { normalizeHost } from "@/lib/skola24";
 import { safeHtml } from "@/lib/skolverket";
+import { classKey, isClassColorKey } from "@/lib/class-colors";
 import { ATTACHMENT_BUCKET, PARENT_COLUMN, type AttachmentParent } from "@/lib/attachments";
 
 export type FormState = { error?: string; ok?: boolean } | undefined;
@@ -167,6 +168,25 @@ export async function removeScheduleSlot(fd: FormData) {
   const id = str(fd, "id");
   if (!id) return;
   await supabase.from("schedule_slots").delete().eq("id", id);
+  revalidatePath("/skapa-schema");
+  revalidatePath("/lektioner");
+}
+
+/** Väljer om lärarens schema färgas efter ämne eller klass. */
+export async function setScheduleColorBy(by: string) {
+  const { supabase, user } = await requireUser();
+  if (by !== "subject" && by !== "class") return;
+  await supabase.from("profiles").update({ schedule_color_by: by }).eq("id", user.id);
+  revalidatePath("/skapa-schema");
+  revalidatePath("/lektioner");
+}
+
+/** Sätter en egen färg på en klass i lärarens schema (t.ex. 7A blå). */
+export async function setClassColor(className: string, colorKey: string) {
+  const { supabase } = await requireUser();
+  const key = classKey(className);
+  if (!key || !isClassColorKey(colorKey)) return;
+  await supabase.from("class_colors").upsert({ class_key: key, color: colorKey, updated_at: new Date().toISOString() }, { onConflict: "user_id,class_key" });
   revalidatePath("/skapa-schema");
   revalidatePath("/lektioner");
 }

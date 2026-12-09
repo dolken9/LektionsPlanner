@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { CalendarClock, ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { getLessons } from "@/lib/data";
+import { getLessons, getScheduleColors } from "@/lib/data";
 import { getWeekPasses, type SchedulePass } from "@/lib/schedule";
-import { categoryStyle } from "@/lib/subject-colors";
+import { CLASS_COLORS, classColorKey, passStyle, type ScheduleColors } from "@/lib/class-colors";
 import { addDays, formatShort, isoWeek, startOfWeek, todayISO, weekdayShort } from "@/lib/dates";
 import { ButtonLink, PageHeader, buttonClass, cn } from "@/components/ui";
 import { LessonCard } from "@/components/lesson-card";
@@ -15,7 +15,7 @@ export default async function LessonsPage({ searchParams }: PageProps<"/lektione
   const raw = typeof sp.vecka === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.vecka) ? sp.vecka : today;
   const monday = startOfWeek(raw);
   const sunday = addDays(monday, 6);
-  const [lessons, allPasses] = await Promise.all([getLessons({ from: monday, to: sunday }), getWeekPasses(monday)]);
+  const [lessons, allPasses, colors] = await Promise.all([getLessons({ from: monday, to: sunday }), getWeekPasses(monday), getScheduleColors()]);
   // Pass i lärarens schema som ännu inte har en planerad lektion samma dag och tid.
   const passes = allPasses.filter((p) => !lessons.some((l) => l.lesson_date === p.date && l.start_time?.slice(0, 5) === p.start));
   const hasWeekend = lessons.some((l) => l.lesson_date > addDays(monday, 4)) || passes.some((p) => p.day > 5);
@@ -63,8 +63,8 @@ export default async function LessonsPage({ searchParams }: PageProps<"/lektione
               <div className="flex-1 space-y-2">
                 {mergeByTime(list, dayPasses).map((item) =>
                   item.kind === "lesson"
-                    ? <LessonCard key={item.lesson.id} lesson={item.lesson} compact />
-                    : <PassCard key={item.pass.id} pass={item.pass} />,
+                    ? <LessonCard key={item.lesson.id} lesson={item.lesson} compact borderClass={lessonBorder(item.lesson, colors)} />
+                    : <PassCard key={item.pass.id} pass={item.pass} colors={colors} />,
                 )}
               </div>
               <Link
@@ -96,11 +96,11 @@ function mergeByTime(list: Awaited<ReturnType<typeof getLessons>>, dayPasses: Sc
 }
 
 /** Ett pass från Skola24 som ännu inte är planerat. Klick skapar en lektion med tid och längd ifyllda. */
-function PassCard({ pass }: { pass: SchedulePass }) {
+function PassCard({ pass, colors }: { pass: SchedulePass; colors: ScheduleColors }) {
   const params = new URLSearchParams({ datum: pass.date, tid: pass.start, langd: String(pass.minutes), titel: pass.title });
   if (pass.subjectId) params.set("amne", pass.subjectId);
   if (pass.classId) params.set("klass", pass.classId);
-  const style = categoryStyle(pass.title);
+  const style = passStyle(pass.title, pass.className, colors);
   return (
     <Link
       href={`/lektioner/ny?${params}`}
@@ -116,6 +116,12 @@ function PassCard({ pass }: { pass: SchedulePass }) {
       <div className="mt-1 flex items-center gap-1 font-medium text-indigo-600 dark:text-indigo-400"><Plus className="size-3" /> Planera</div>
     </Link>
   );
+}
+
+/** Klassens färg på en planerad lektion när schemat färgas efter klass (annars ämnets färg). */
+function lessonBorder(lesson: Awaited<ReturnType<typeof getLessons>>[number], colors: ScheduleColors) {
+  const first = lesson.classes?.[0]?.name;
+  return colors.by === "class" && first ? CLASS_COLORS[classColorKey(first, colors.classColors)].border : undefined;
 }
 
 function ScheduleNotice() {
