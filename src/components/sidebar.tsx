@@ -12,6 +12,10 @@ import {
   Layers,
   LibraryBig,
   LogOut,
+  MessagesSquare,
+  Share2,
+  UserPlus,
+  UsersRound,
   Menu,
   Settings,
   Trophy,
@@ -21,6 +25,7 @@ import { Logo } from "@/components/logo";
 import { cn } from "@/components/ui";
 import { signOut } from "@/app/(auth)/actions";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { UnreadBadge } from "@/components/social/unread-badge";
 
 const nav = [
   { href: "/oversikt", label: "Översikt", icon: LayoutDashboard },
@@ -29,6 +34,12 @@ const nav = [
   { href: "/omraden", label: "Områdesplaneringar", icon: CalendarRange },
   { href: "/block", label: "Block", icon: Layers },
   { href: "/utmarkelser", label: "Utmärkelser", icon: Trophy },
+];
+const navSocial = [
+  { href: "/chatt", label: "Chatt", icon: MessagesSquare },
+  { href: "/grupper", label: "Grupper", icon: UsersRound },
+  { href: "/delat", label: "Delat med mig", icon: Share2 },
+  { href: "/vanner", label: "Vänner", icon: UserPlus },
 ];
 const nav2 = [
   { href: "/amnen", label: "Mina ämnen", icon: GraduationCap },
@@ -52,12 +63,17 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
       >
         <Icon className={cn("size-4.5", active ? "text-indigo-600 dark:text-indigo-400" : "text-slate-400 dark:text-slate-500")} />
         {label}
+        {href === "/chatt" && <UnreadBadge />}
       </Link>
     );
   };
   return (
     <nav className="flex flex-1 flex-col gap-6">
       <div className="space-y-1">{nav.map(item)}</div>
+      <div>
+        <div className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Samarbete</div>
+        <div className="space-y-1">{navSocial.map(item)}</div>
+      </div>
       <div>
         <div className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Resurser</div>
         <div className="space-y-1">{nav2.map(item)}</div>

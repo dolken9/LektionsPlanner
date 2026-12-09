@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlanningShare } from "@/components/social/planning-share";
 import { notFound } from "next/navigation";
 import { CalendarRange, Pencil, Plus } from "lucide-react";
 import { countLessonsByArea, getAreas, getBlock } from "@/lib/data";
@@ -58,6 +59,7 @@ export default async function BlockPage({ params }: PageProps<"/block/[id]">) {
         }
         actions={
           <>
+            <PlanningShare type="block" id={block.id} />
             <ButtonLink href={`/block/${block.id}/redigera`} variant="secondary"><Pencil className="size-4" /> Redigera</ButtonLink>
             {addExisting()}
             <ButtonLink href={`/omraden/ny?block=${block.id}`}><Plus className="size-4" /> Ny områdesplanering</ButtonLink>

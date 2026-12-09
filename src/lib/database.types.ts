@@ -65,11 +65,63 @@ export type Database = {
         Update: {user_id?: string; key?: string; earned_at?: string; seen_at?: string | null }
         Relationships: []
       }
+      friendships: {
+        Row: {id: string; requester_id: string; addressee_id: string; status: string; created_at: string; responded_at: string | null }
+        Insert: {id?: string; requester_id: string; addressee_id: string; status?: string; created_at?: string; responded_at?: string | null }
+        Update: {id?: string; requester_id?: string; addressee_id?: string; status?: string; created_at?: string; responded_at?: string | null }
+        Relationships: []
+      }
+      chats: {
+        Row: {id: string; is_group: boolean; name: string | null; description: string | null; created_by: string | null; created_at: string; last_message_at: string }
+        Insert: {id?: string; is_group?: boolean; name?: string | null; description?: string | null; created_by?: string | null; created_at?: string; last_message_at?: string }
+        Update: {id?: string; is_group?: boolean; name?: string | null; description?: string | null; created_by?: string | null; created_at?: string; last_message_at?: string }
+        Relationships: []
+      }
+      chat_members: {
+        Row: {chat_id: string; user_id: string; role: string; joined_at: string; last_read_at: string }
+        Insert: {chat_id: string; user_id: string; role?: string; joined_at?: string; last_read_at?: string }
+        Update: {chat_id?: string; user_id?: string; role?: string; joined_at?: string; last_read_at?: string }
+        Relationships: [{ foreignKeyName: "chat_members_chat_id_fkey"; columns: ["chat_id"]; isOneToOne: false; referencedRelation: "chats"; referencedColumns: ["id"] }]
+      }
+      chat_messages: {
+        Row: {id: string; chat_id: string; sender_id: string | null; body: string; created_at: string }
+        Insert: {id?: string; chat_id: string; sender_id?: string | null; body: string; created_at?: string }
+        Update: {id?: string; chat_id?: string; sender_id?: string | null; body?: string; created_at?: string }
+        Relationships: [{ foreignKeyName: "chat_messages_chat_id_fkey"; columns: ["chat_id"]; isOneToOne: false; referencedRelation: "chats"; referencedColumns: ["id"] }]
+      }
+      chat_shares: {
+        Row: {id: string; chat_id: string; item_type: string; item_id: string; shared_by: string; can_edit: boolean; created_at: string }
+        Insert: {id?: string; chat_id: string; item_type: string; item_id: string; shared_by?: string; can_edit?: boolean; created_at?: string }
+        Update: {id?: string; chat_id?: string; item_type?: string; item_id?: string; shared_by?: string; can_edit?: boolean; created_at?: string }
+        Relationships: [{ foreignKeyName: "chat_shares_chat_id_fkey"; columns: ["chat_id"]; isOneToOne: false; referencedRelation: "chats"; referencedColumns: ["id"] }]
+      }
     }
     Views: { [_ in never]: never }
     Functions: {
       sync_achievements: { Args: Record<PropertyKey, never>; Returns: { key: string; earned_at: string }[] }
       mark_achievements_seen: { Args: Record<PropertyKey, never>; Returns: undefined }
+      send_friend_request: { Args: { p_email: string }; Returns: string }
+      respond_friend_request: { Args: { p_id: string; p_accept: boolean }; Returns: undefined }
+      list_friends: { Args: Record<PropertyKey, never>; Returns: { friendship_id: string; user_id: string; name: string; email: string; status: string; incoming: boolean; created_at: string }[] }
+      is_chat_member: { Args: { p_chat: string }; Returns: boolean }
+      open_direct_chat: { Args: { p_friend: string }; Returns: string }
+      create_group: { Args: { p_name: string; p_description: string; p_members: string[] }; Returns: string }
+      add_group_members: { Args: { p_chat: string; p_members: string[] }; Returns: undefined }
+      update_group: { Args: { p_chat: string; p_name: string; p_description: string }; Returns: undefined }
+      leave_group: { Args: { p_chat: string }; Returns: undefined }
+      remove_group_member: { Args: { p_chat: string; p_user: string }; Returns: undefined }
+      list_chats: { Args: Record<PropertyKey, never>; Returns: { id: string; is_group: boolean; title: string; description: string | null; other_user_id: string | null; member_count: number; last_message: string | null; last_sender: string | null; last_message_at: string; unread: number; role: string }[] }
+      chat_people: { Args: { p_chat: string }; Returns: { user_id: string; name: string; email: string; role: string; joined_at: string }[] }
+      unread_count: { Args: Record<PropertyKey, never>; Returns: number }
+      planning_access: { Args: { p_type: string; p_id: string }; Returns: string | null }
+      share_planning: { Args: { p_chat: string; p_type: string; p_id: string; p_can_edit: boolean }; Returns: undefined }
+      chat_shared_plannings: { Args: { p_chat: string }; Returns: { share_id: string; item_type: string; item_id: string; title: string; start_date: string; end_date: string; owner_id: string; owner_name: string; shared_by: string; shared_by_name: string; can_edit: boolean; created_at: string; updated_at: string }[] }
+      shared_with_me: { Args: Record<PropertyKey, never>; Returns: { share_id: string; chat_id: string; chat_title: string; item_type: string; item_id: string; title: string; start_date: string; end_date: string; owner_name: string; can_edit: boolean; created_at: string }[] }
+      planning_shares: { Args: { p_type: string; p_id: string }; Returns: { share_id: string; chat_id: string; chat_title: string; is_group: boolean; can_edit: boolean }[] }
+      get_planning: { Args: { p_type: string; p_id: string }; Returns: Json }
+      update_planning: { Args: { p_type: string; p_id: string; p_fields: Json }; Returns: undefined }
+      add_shared_lesson: { Args: { p_area: string; p_title: string; p_date: string }; Returns: string }
+      copy_planning: { Args: { p_type: string; p_id: string }; Returns: string }
     }
     Enums: { [_ in never]: never }
     CompositeTypes: { [_ in never]: never }
