@@ -52,3 +52,23 @@ html.theme-transition *::after {
 @media (prefers-reduced-motion: reduce) {
   .animate-achievement-in, .animate-confetti { animation: none; }
 }
+
+/* Utskrift: avsnitt som läraren valt bort i verktygsraden döljs, och sidmarginaler sätts. */
+[data-hide~="kursplan"] [data-opt="kursplan"],
+[data-hide~="filer"] [data-opt="filer"],
+[data-hide~="lektioner"] [data-opt="lektioner"],
+[data-hide~="lektionsinnehall"] [data-opt="lektionsinnehall"],
+[data-hide~="detaljer"] [data-opt="detaljer"],
+[data-hide~="anteckningar"] [data-opt="anteckningar"] {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 16mm 15mm;
+}
+
+@media print {
+  html, html.dark { color-scheme: light; }
+  body { background: white !important; color: #0f172a !important; }
+}

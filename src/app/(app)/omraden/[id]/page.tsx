@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookOpenCheck, Layers, Pencil, Plus } from "lucide-react";
-import { getArea, getBlocks, getLessonOptions, getLessons } from "@/lib/data";
+import { BookOpenCheck, Layers, Pencil, Plus, Printer } from "lucide-react";
+import { getArea, getAttachments, getBlocks, getLessonOptions, getLessons } from "@/lib/data";
+import { requireUser } from "@/lib/supabase/server";
+import { Attachments } from "@/components/attachments";
 import { deleteArea, linkLessonsToArea, setAreaBlock } from "../../actions";
 import { AREA_STATUS, LESSON_STATUS, color } from "@/lib/constants";
 import { formatRange, formatTime, formatWeekday, isoWeek, todayISO } from "@/lib/dates";
@@ -13,7 +15,14 @@ import { AddExisting, ParentLink, UnlinkButton, type LinkCandidate } from "@/com
 
 export default async function AreaPage({ params }: PageProps<"/omraden/[id]">) {
   const { id } = await params;
-  const [area, lessons, blocks, lessonOptions] = await Promise.all([getArea(id), getLessons({ areaId: id }), getBlocks(), getLessonOptions()]);
+  const [area, lessons, blocks, lessonOptions, files, { user }] = await Promise.all([
+    getArea(id),
+    getLessons({ areaId: id }),
+    getBlocks(),
+    getLessonOptions(),
+    getAttachments({ kind: "area", id }),
+    requireUser(),
+  ]);
   if (!area) notFound();
   // Lektioner som ligger inom områdets datum visas först, sedan efter datum.
   const inRange = (d: string) => d >= area.start_date && d <= area.end_date;
@@ -74,6 +83,7 @@ export default async function AreaPage({ params }: PageProps<"/omraden/[id]">) {
         }
         actions={
           <>
+            <ButtonLink href={`/utskrift/omrade/${area.id}`} variant="secondary"><Printer className="size-4" /> Skriv ut</ButtonLink>
             <ButtonLink href={`/omraden/${area.id}/redigera`} variant="secondary"><Pencil className="size-4" /> Redigera</ButtonLink>
             {addExisting()}
             <ButtonLink href={`/lektioner/ny?omrade=${area.id}&datum=${nextDate}`}><Plus className="size-4" /> Ny lektion</ButtonLink>
@@ -156,6 +166,12 @@ export default async function AreaPage({ params }: PageProps<"/omraden/[id]">) {
           </Card>
         </div>
         <div className="space-y-6 lg:col-span-2">
+          <Card>
+            <CardHeader title="Filer" description="Syns också i områdets lektioner." />
+            <div className="p-5">
+              <Attachments parent={{ kind: "area", id: area.id }} userId={user.id} files={files} emptyText="Inga filer ännu. Lägg till t.ex. presentationer, arbetsblad eller bedömningsmatriser." />
+            </div>
+          </Card>
           <Card>
             <CardHeader title="Beskrivning" />
             <div className="p-5"><Prose text={area.description} /></div>
