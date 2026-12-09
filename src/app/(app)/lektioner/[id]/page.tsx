@@ -3,7 +3,6 @@ import { PlanningShare } from "@/components/social/planning-share";
 import { notFound } from "next/navigation";
 import { CalendarRange, CheckCircle2, Clock, Copy, Pencil, Printer, RotateCcw } from "lucide-react";
 import { getAreas, getAttachments, getLesson } from "@/lib/data";
-import { requireUser } from "@/lib/supabase/server";
 import { Attachments } from "@/components/attachments";
 import { DownloadMenu, EmailButton } from "@/components/lesson-export";
 import { sectionOf, type FileSection } from "@/lib/attachments";
@@ -18,14 +17,14 @@ import { ParentLink } from "@/components/link-existing";
 
 export default async function LessonPage({ params }: PageProps<"/lektioner/[id]">) {
   const { id } = await params;
-  const [lesson, areas, files, { user }] = await Promise.all([getLesson(id), getAreas(), getAttachments({ kind: "lesson", id }), requireUser()]);
+  const [lesson, areas, files] = await Promise.all([getLesson(id), getAreas(), getAttachments({ kind: "lesson", id })]);
   if (!lesson) notFound();
   const areaFiles = lesson.area ? await getAttachments({ kind: "area", id: lesson.area.id }) : [];
   const status = LESSON_STATUS[lesson.status as keyof typeof LESSON_STATUS];
   const filesIn = (s: FileSection) => files.filter((f) => sectionOf(f) === s);
   /** Filerna i en ruta, med uppladdning direkt i rutan. */
   const boxFiles = (s: FileSection) => (
-    <Attachments parent={{ kind: "lesson", id: lesson.id }} section={s} userId={user.id} files={filesIn(s)} compact />
+    <Attachments files={filesIn(s)} readOnly compact />
   );
 
   return (
@@ -119,10 +118,11 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
         </div>
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Material" description="Text, länkar och filer. Klicka på en fil för att visa den, även i helskärm för klassen." />
+            <CardHeader title="Material" description="Klicka på en fil för att visa den, även i helskärm för klassen." />
             <div className="space-y-5 p-5">
               <Prose text={lesson.materials} empty="Inget material beskrivet." />
-              <Attachments parent={{ kind: "lesson", id: lesson.id }} section="materials" userId={user.id} files={filesIn("materials")} emptyText="Inga filer i materialet ännu." />
+              {/* Filer läggs till och tas bort via Redigera. */}
+              <Attachments files={filesIn("materials")} readOnly emptyText="Inga filer i materialet ännu." />
               {areaFiles.length > 0 && lesson.area && (
                 <div>
                   <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">

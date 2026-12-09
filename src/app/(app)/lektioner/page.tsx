@@ -2,10 +2,11 @@ import Link from "next/link";
 import { CalendarClock, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { getLessons, getScheduleColors } from "@/lib/data";
 import { getWeekPasses, type SchedulePass } from "@/lib/schedule";
-import { CLASS_COLORS, classColorKey, passStyle, type ScheduleColors } from "@/lib/class-colors";
+import { CLASS_COLORS, classColorKey, type ScheduleColors } from "@/lib/class-colors";
 import { addDays, formatShort, isoWeek, startOfWeek, todayISO, weekdayShort } from "@/lib/dates";
 import { ButtonLink, PageHeader, buttonClass, cn } from "@/components/ui";
-import { LessonCard, PlanMark, lessonPlanState } from "@/components/lesson-card";
+import { LessonCard, PlanMark } from "@/components/lesson-card";
+import { PassCard, PlannedPassCard, passFor } from "@/components/schedule-cards";
 
 export const metadata = { title: "Lektioner" };
 
@@ -117,68 +118,10 @@ function mergeByTime(list: Awaited<ReturnType<typeof getLessons>>, dayPasses: Sc
   return items.sort((a, b) => a.time.localeCompare(b.time));
 }
 
-/** Ett pass från Skola24 som ännu inte är planerat. Klick skapar en lektion med tid och längd ifyllda. */
-function PassCard({ pass, colors }: { pass: SchedulePass; colors: ScheduleColors }) {
-  const params = new URLSearchParams({ datum: pass.date, tid: pass.start, langd: String(pass.minutes), titel: pass.title });
-  if (pass.subjectId) params.set("amne", pass.subjectId);
-  if (pass.className) params.set("klass", pass.className);
-  const style = passStyle(pass.title, pass.className, colors);
-  return (
-    <Link
-      href={`/lektioner/ny?${params}`}
-      title="Inte planerad än. Klicka för att planera lektionen."
-      className={cn("relative block overflow-hidden rounded-xl py-2 pl-3.5 pr-2.5 text-xs ring-1 transition hover:brightness-95 dark:hover:brightness-125", style.card)}
-    >
-      <span className={cn("absolute inset-y-0 left-0 w-1 opacity-50", style.bar)} />
-      <PlanMark state="empty" className="absolute right-1.5 top-1.5" />
-      <div className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
-        <CalendarClock className="size-3.5 shrink-0" /> {pass.start}–{pass.end}
-      </div>
-      <div className="mt-0.5 font-medium text-slate-700 dark:text-slate-200">{pass.title}</div>
-      {pass.details.length > 0 && <div className="truncate text-slate-500 dark:text-slate-400">{pass.details.join(" · ")}</div>}
-      <div className="mt-1 flex items-center gap-1 font-medium text-accent-600 dark:text-accent-400"><Plus className="size-3" /> Planera</div>
-    </Link>
-  );
-}
-
 type WeekLesson = Awaited<ReturnType<typeof getLessons>>[number];
 
-/** Passet i schemat som lektionen planerades från (samma dag och starttid). */
-function passFor(lesson: WeekLesson, all: SchedulePass[]) {
-  return all.find((p) => p.date === lesson.lesson_date && p.start === lesson.start_time?.slice(0, 5));
-}
-
-/**
- * En planerad lektion som hör till ett pass i schemat. Ser ut som passet (tid, ämne, klass, lärare, sal) så att
- * schemat är lika lätt att läsa före och efter planeringen, men med bock i hörnet och lektionens rubrik.
- */
-function PlannedPassCard({ lesson, pass, colors }: { lesson: WeekLesson; pass: SchedulePass; colors: ScheduleColors }) {
-  const style = passStyle(pass.title, pass.className, colors);
-  const state = lessonPlanState(lesson);
-  return (
-    <Link
-      href={`/lektioner/${lesson.id}`}
-      title="Planerad. Klicka för att öppna lektionen."
-      className={cn(
-        "relative block overflow-hidden rounded-xl py-2 pl-3.5 pr-2.5 text-xs shadow-sm ring-1 transition hover:brightness-95 dark:hover:brightness-125",
-        style.card,
-        state === "cancelled" && "opacity-60",
-      )}
-    >
-      <span className={cn("absolute inset-y-0 left-0 w-1", style.bar)} />
-      <PlanMark state={state} className="absolute right-1.5 top-1.5" />
-      <div className="flex items-center gap-1 pr-5 text-slate-500 dark:text-slate-400">
-        <CalendarClock className="size-3.5 shrink-0" /> {pass.start}–{pass.end}
-      </div>
-      <div className="mt-0.5 font-medium text-slate-700 dark:text-slate-200">{pass.title}</div>
-      {pass.details.length > 0 && <div className="truncate text-slate-500 dark:text-slate-400">{pass.details.join(" · ")}</div>}
-      <div className={cn("mt-1 line-clamp-2 font-semibold text-slate-900 dark:text-slate-100", state === "cancelled" && "line-through")}>{lesson.title}</div>
-    </Link>
-  );
-}
-
 /** Klassens färg på en planerad lektion när schemat färgas efter klass (annars ämnets färg). */
-function lessonBorder(lesson: Awaited<ReturnType<typeof getLessons>>[number], colors: ScheduleColors) {
+function lessonBorder(lesson: WeekLesson, colors: ScheduleColors) {
   const first = lesson.classes?.[0]?.name;
   return colors.by === "class" && first ? CLASS_COLORS[classColorKey(first, colors.classColors)].border : undefined;
 }
