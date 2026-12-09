@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { saveArea, type FormState } from "@/app/(app)/actions";
-import type { AreaPlan, Block, ClassRef, SchoolClass, Subject } from "@/lib/data";
+import type { AreaPlan, Block, ClassRef, Subject } from "@/lib/data";
 import { AREA_STATUS, type CentralContentRef, type CriteriaRef, type GradeSpan } from "@/lib/constants";
 import { formatRange } from "@/lib/dates";
 import { Alert, Button, Card, Field, Input, Select, Textarea, buttonClass } from "@/components/ui";
@@ -19,18 +19,16 @@ export function AreaForm({
 }: {
   area?: AreaPlan & { classes?: ClassRef[] };
   subjects: Subject[];
-  classes: SchoolClass[];
+  /** Klasserna i lärarens schema (Skapa schema). */
+  classes: string[];
   blocks: Pick<Block, "id" | "title" | "start_date" | "end_date" | "subject_id">[];
   defaults?: { blockId?: string; subjectId?: string; start?: string; end?: string };
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveArea, undefined);
   const [subjectId, setSubjectId] = useState(area?.subject_id ?? defaults?.subjectId ?? "");
-  const [classIds, setClassIds] = useState<string[]>((area?.classes ?? []).map((c) => c.id));
+  const [classNames, setClassNames] = useState<string[]>((area?.classes ?? []).map((c) => c.name));
   const subject = subjects.find((s) => s.id === subjectId);
-  const changeSubject = (id: string) => {
-    setSubjectId(id);
-    setClassIds((cur) => cur.filter((cid) => classes.some((c) => c.id === cid && c.subject_id === id)));
-  };
+  const changeSubject = setSubjectId;
   const span = (subject?.grade_span as GradeSpan) ?? null;
   const sameSubject = subjectId === (area?.subject_id ?? "");
 
@@ -51,7 +49,7 @@ export function AreaForm({
             </Field>
           </div>
           <Field label="Klasser" hint="Vilka klasser områdesplaneringen gäller. Du kan välja flera.">
-            <ClassPicker classes={classes} subjectId={subjectId} selected={classIds} onChange={setClassIds} />
+            <ClassPicker options={classes} selected={classNames} onChange={setClassNames} />
           </Field>
           <Field label="Del av block" htmlFor="block_id" hint="Valfritt – en områdesplanering kan också vara fristående.">
             <Select id="block_id" name="block_id" defaultValue={area?.block_id ?? defaults?.blockId ?? ""}>

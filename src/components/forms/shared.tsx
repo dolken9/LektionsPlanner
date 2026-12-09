@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import type { SchoolClass, Subject } from "@/lib/data";
+import type { Subject } from "@/lib/data";
+import { classKey, uniqueClassNames } from "@/lib/class-colors";
 import { GRADES_BY_SPAN, GRADE_SPAN_LABELS, GRADE_SPANS, gradeLabel, type GradeSpan, COLOR_KEYS, COLORS } from "@/lib/constants";
 import { Select, cn } from "@/components/ui";
 
@@ -60,7 +61,7 @@ export function ColorPicker({ defaultValue = "indigo" }: { defaultValue?: string
           <input type="radio" name="color" value={k} defaultChecked={k === defaultValue} className="peer sr-only" />
           <span
             className={cn(
-              "block size-7 rounded-full ring-2 ring-transparent ring-offset-2 dark:ring-offset-slate-900 transition peer-checked:ring-slate-900 dark:peer-checked:ring-slate-100 peer-focus-visible:ring-indigo-500",
+              "block size-7 rounded-full ring-2 ring-transparent ring-offset-2 dark:ring-offset-slate-900 transition peer-checked:ring-slate-900 dark:peer-checked:ring-slate-100 peer-focus-visible:ring-accent-500",
               COLORS[k].dot,
             )}
           />
@@ -82,36 +83,38 @@ export function FormSection({ title, description, children }: { title: string; d
   );
 }
 
-/** Kryssrutor för klasserna i det valda ämnet. Visar bara ämnets egna klasser. */
+/**
+ * Klasserna i lärarens schema (från Skapa schema), visade med korta namn som 7A och 8B.
+ * Klasser som planeringen redan är kopplad till visas också, så att de inte försvinner tyst.
+ */
 export function ClassPicker({
-  classes,
-  subjectId,
+  options,
   selected,
   onChange,
 }: {
-  classes: Pick<SchoolClass, "id" | "name" | "subject_id">[];
-  subjectId: string;
+  options: string[];
   selected: string[];
-  onChange: (ids: string[]) => void;
+  onChange: (names: string[]) => void;
 }) {
-  if (!subjectId) return <p className="text-sm text-slate-500 dark:text-slate-400">Välj ett ämne för att se dina klasser i det.</p>;
-  const list = classes.filter((c) => c.subject_id === subjectId);
+  const list = uniqueClassNames([...options, ...selected]);
   if (!list.length) {
     return (
       <p className="text-sm text-slate-500 dark:text-slate-400">
-        Du har inga klasser i det här ämnet än.{" "}
-        <Link href="/amnen" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Lägg till klasser under Mina ämnen</Link>
+        Du har inga klasser i ditt schema än.{" "}
+        <Link href="/skapa-schema" className="font-medium text-accent-600 dark:text-accent-400 hover:underline">Lägg till lektioner i Skapa schema</Link>
       </p>
     );
   }
-  const toggle = (id: string) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
+  const isOn = (name: string) => selected.some((s) => classKey(s) === classKey(name));
+  const toggle = (name: string) =>
+    onChange(isOn(name) ? selected.filter((s) => classKey(s) !== classKey(name)) : [...selected, name]);
   return (
     <div className="flex flex-wrap gap-2">
-      {list.map((c) => (
-        <label key={c.id} className="cursor-pointer">
-          <input type="checkbox" name="class_ids" value={c.id} checked={selected.includes(c.id)} onChange={() => toggle(c.id)} className="peer sr-only" />
-          <span className="inline-flex h-9 min-w-12 items-center justify-center rounded-lg px-3 text-sm font-medium ring-1 ring-inset ring-slate-300 dark:ring-slate-700 text-slate-700 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-800 peer-checked:bg-indigo-600 peer-checked:text-white peer-checked:ring-indigo-600 dark:peer-checked:bg-indigo-500 dark:peer-checked:ring-indigo-500 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500">
-            {c.name}
+      {list.map((name) => (
+        <label key={classKey(name)} className="cursor-pointer">
+          <input type="checkbox" name="class_names" value={name} checked={isOn(name)} onChange={() => toggle(name)} className="peer sr-only" />
+          <span className="inline-flex h-9 min-w-12 items-center justify-center rounded-lg px-3 text-sm font-semibold ring-1 ring-inset ring-slate-300 dark:ring-slate-700 text-slate-700 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-800 peer-checked:bg-accent-600 peer-checked:text-white peer-checked:ring-accent-600 dark:peer-checked:bg-accent-300 dark:peer-checked:text-slate-950 dark:peer-checked:ring-accent-300 peer-focus-visible:ring-2 peer-focus-visible:ring-accent-500">
+            {name}
           </span>
         </label>
       ))}

@@ -51,7 +51,7 @@ export function UnreadBadge() {
 
   if (!count) return null;
   return (
-    <span className="ml-auto rounded-full bg-indigo-600 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white" aria-label={`${count} olästa`}>
+    <span className="ml-auto rounded-full bg-accent-600 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white" aria-label={`${count} olästa`}>
       {count > 99 ? "99+" : count}
     </span>
   );

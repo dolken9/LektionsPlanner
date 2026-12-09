@@ -23,7 +23,7 @@ export function LinkedSyllabus({ content, criteria }: { content: Json; criteria:
                 <ul className="mt-1 space-y-1">
                   {items.map((t) => (
                     <li key={t} className="flex gap-2 text-sm text-slate-600 dark:text-slate-400">
-                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-indigo-400" />
+                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-400" />
                       {t}
                     </li>
                   ))}
@@ -43,7 +43,7 @@ export function LinkedSyllabus({ content, criteria }: { content: Json; criteria:
                 <div key={`${c.year}-${c.index}`} className={`grid gap-3 rounded-lg bg-slate-50 dark:bg-slate-800/40 p-3 ring-1 ring-slate-200 dark:ring-slate-800 ${levels.length > 1 ? "md:grid-cols-3" : ""}`}>
                   {levels.map((k) => (
                     <div key={k}>
-                      {levels.length > 1 && <div className="mb-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">{k}</div>}
+                      {levels.length > 1 && <div className="mb-1 text-xs font-semibold text-accent-700 dark:text-accent-300">{k}</div>}
                       <div className="prose-sv text-[13px] text-slate-700 dark:text-slate-300 [&_p]:mb-0" dangerouslySetInnerHTML={{ __html: c[k] ?? "" }} />
                     </div>
                   ))}

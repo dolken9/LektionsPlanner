@@ -21,7 +21,7 @@ export default function SignUpPage() {
       </div>
       <p className="mt-8 text-sm text-slate-500 dark:text-slate-400">
         Har du redan ett konto?{" "}
-        <Link href="/logga-in" className="font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400">
+        <Link href="/logga-in" className="font-medium text-accent-600 dark:text-accent-400 hover:text-accent-500 dark:hover:text-accent-400">
           Logga in
         </Link>
       </p>

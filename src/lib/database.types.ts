@@ -36,9 +36,9 @@ export type Database = {
         Relationships: [{ foreignKeyName: "lessons_area_plan_id_fkey"; columns: ["area_plan_id"]; isOneToOne: false; referencedRelation: "area_plans"; referencedColumns: ["id"] }, { foreignKeyName: "lessons_subject_id_fkey"; columns: ["subject_id"]; isOneToOne: false; referencedRelation: "subjects"; referencedColumns: ["id"] }]
       }
       classes: {
-        Row: {id: string; user_id: string; subject_id: string; name: string; created_at: string }
-        Insert: {id?: string; user_id?: string; subject_id: string; name: string; created_at?: string }
-        Update: {id?: string; user_id?: string; subject_id?: string; name?: string; created_at?: string }
+        Row: {id: string; user_id: string; subject_id: string | null; name: string; created_at: string }
+        Insert: {id?: string; user_id?: string; subject_id?: string | null; name: string; created_at?: string }
+        Update: {id?: string; user_id?: string; subject_id?: string | null; name?: string; created_at?: string }
         Relationships: [{ foreignKeyName: "classes_subject_id_fkey"; columns: ["subject_id"]; isOneToOne: false; referencedRelation: "subjects"; referencedColumns: ["id"] }]
       }
       schedule_slots: {

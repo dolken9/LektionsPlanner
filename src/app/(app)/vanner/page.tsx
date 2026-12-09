@@ -10,7 +10,7 @@ export const metadata = { title: "Vänner" };
 
 function Avatar({ name }: { name: string }) {
   return (
-    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-indigo-100 to-violet-100 text-sm font-semibold text-indigo-700 dark:from-indigo-500/20 dark:to-violet-500/20 dark:text-indigo-300">
+    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent-100 to-sky-100 text-sm font-semibold text-accent-700 dark:from-accent-500/20 dark:to-sky-500/20 dark:text-accent-300">
       {initials(name)}
     </span>
   );

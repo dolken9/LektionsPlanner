@@ -14,7 +14,7 @@ export function FriendPicker({ friends, name = "members" }: { friends: FriendOpt
     <div className="max-h-56 space-y-1 overflow-y-auto rounded-lg p-1 ring-1 ring-inset ring-slate-200 dark:ring-slate-800">
       {friends.map((f) => (
         <label key={f.user_id} className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-800/40">
-          <input type="checkbox" name={name} value={f.user_id} className="size-4 rounded border-slate-300 text-indigo-600" />
+          <input type="checkbox" name={name} value={f.user_id} className="size-4 rounded border-slate-300 text-accent-600" />
           <span className="min-w-0">
             <span className="block truncate text-sm">{f.name}</span>
             <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{f.email}</span>

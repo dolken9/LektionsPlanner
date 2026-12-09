@@ -66,7 +66,7 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
       />
 
       <ParentLink
-        icon={<CalendarRange className="size-4 text-indigo-600 dark:text-indigo-400" />}
+        icon={<CalendarRange className="size-4 text-accent-600 dark:text-accent-400" />}
         label="Del av områdesplaneringen"
         noneLabel="Inte kopplad till någon områdesplanering"
         connectLabel="Koppla till områdesplanering"
@@ -97,8 +97,9 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
         </div>
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Filer" description="Klicka på en fil för att visa den, även i helskärm för klassen." />
+            <CardHeader title="Material" description="Text, länkar och filer. Klicka på en fil för att visa den, även i helskärm för klassen." />
             <div className="space-y-5 p-5">
+              <Prose text={lesson.materials} empty="Inget material beskrivet." />
               <Attachments parent={{ kind: "lesson", id: lesson.id }} userId={user.id} files={files} emptyText="Inga filer i lektionen ännu." />
               {areaFiles.length > 0 && lesson.area && (
                 <div>
@@ -109,10 +110,6 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
                 </div>
               )}
             </div>
-          </Card>
-          <Card>
-            <CardHeader title="Material" />
-            <div className="p-5"><Prose text={lesson.materials} /></div>
           </Card>
           <Card>
             <CardHeader title="Läxa" />

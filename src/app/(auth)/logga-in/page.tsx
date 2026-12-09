@@ -21,7 +21,7 @@ export default function LoginPage() {
       </div>
       <p className="mt-8 text-sm text-slate-500 dark:text-slate-400">
         Inget konto?{" "}
-        <Link href="/registrera" className="font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-400">
+        <Link href="/registrera" className="font-medium text-accent-600 dark:text-accent-400 hover:text-accent-500 dark:hover:text-accent-400">
           Skapa ett gratis
         </Link>
       </p>

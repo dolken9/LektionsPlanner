@@ -55,10 +55,10 @@ export default async function LessonsPage({ searchParams }: PageProps<"/lektione
           const dayPasses = passes.filter((p) => p.date === d);
           const isToday = d === today;
           return (
-            <div key={d} className={cn("flex min-h-48 flex-col rounded-2xl p-2.5 ring-1", isToday ? "bg-indigo-50/60 dark:bg-indigo-500/10 ring-indigo-200 dark:ring-indigo-500/30" : "bg-white dark:bg-slate-900 ring-slate-200 dark:ring-slate-800")}>
+            <div key={d} className={cn("flex min-h-48 flex-col rounded-2xl p-2.5 ring-1", isToday ? "bg-accent-50/60 dark:bg-accent-500/10 ring-accent-200 dark:ring-accent-500/30" : "bg-white dark:bg-slate-900 ring-slate-200 dark:ring-slate-800")}>
               <div className="mb-2 flex items-baseline justify-between px-1">
-                <span className={cn("text-sm font-semibold capitalize", isToday ? "text-indigo-700 dark:text-indigo-300" : "text-slate-700 dark:text-slate-300")}>{weekdayShort(d).replace(".", "")}</span>
-                <span className={cn("text-xs", isToday ? "font-semibold text-indigo-700 dark:text-indigo-300" : "text-slate-400 dark:text-slate-500")}>{formatShort(d)}</span>
+                <span className={cn("text-sm font-semibold capitalize", isToday ? "text-accent-700 dark:text-accent-300" : "text-slate-700 dark:text-slate-300")}>{weekdayShort(d).replace(".", "")}</span>
+                <span className={cn("text-xs", isToday ? "font-semibold text-accent-700 dark:text-accent-300" : "text-slate-400 dark:text-slate-500")}>{formatShort(d)}</span>
               </div>
               <div className="flex-1 space-y-2">
                 {mergeByTime(list, dayPasses).map((item) =>
@@ -99,7 +99,7 @@ function mergeByTime(list: Awaited<ReturnType<typeof getLessons>>, dayPasses: Sc
 function PassCard({ pass, colors }: { pass: SchedulePass; colors: ScheduleColors }) {
   const params = new URLSearchParams({ datum: pass.date, tid: pass.start, langd: String(pass.minutes), titel: pass.title });
   if (pass.subjectId) params.set("amne", pass.subjectId);
-  if (pass.classId) params.set("klass", pass.classId);
+  if (pass.className) params.set("klass", pass.className);
   const style = passStyle(pass.title, pass.className, colors);
   return (
     <Link
@@ -113,7 +113,7 @@ function PassCard({ pass, colors }: { pass: SchedulePass; colors: ScheduleColors
       </div>
       <div className="mt-0.5 font-medium text-slate-700 dark:text-slate-200">{pass.title}</div>
       {pass.details.length > 0 && <div className="truncate text-slate-500 dark:text-slate-400">{pass.details.join(" · ")}</div>}
-      <div className="mt-1 flex items-center gap-1 font-medium text-indigo-600 dark:text-indigo-400"><Plus className="size-3" /> Planera</div>
+      <div className="mt-1 flex items-center gap-1 font-medium text-accent-600 dark:text-accent-400"><Plus className="size-3" /> Planera</div>
     </Link>
   );
 }
@@ -129,7 +129,7 @@ function ScheduleNotice() {
     <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
       <CalendarClock className="mr-1 inline size-4 align-text-bottom" />
       Vill du se dina lektionstider här? Bygg ditt schema under{" "}
-      <Link href="/skapa-schema" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Skapa schema</Link>.
+      <Link href="/skapa-schema" className="font-medium text-accent-600 dark:text-accent-400 hover:underline">Skapa schema</Link>.
     </p>
   );
 }

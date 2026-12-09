@@ -7,7 +7,8 @@ import { GRADE_SPANS, SKOLVERKET_SUBJECTS, COLOR_KEYS, type GradeSpan } from "@/
 import type { Database, Json } from "@/lib/database.types";
 import { normalizeHost } from "@/lib/skola24";
 import { safeHtml } from "@/lib/skolverket";
-import { classKey, isClassColorKey } from "@/lib/class-colors";
+import { classKey, isClassColorKey, uniqueClassNames } from "@/lib/class-colors";
+import { registerAttachments } from "./attachment-actions";
 import { ATTACHMENT_BUCKET, PARENT_COLUMN, type AttachmentParent } from "@/lib/attachments";
 
 export type FormState = { error?: string; ok?: boolean } | undefined;
@@ -253,7 +254,10 @@ export async function deleteClass(id: string) {
   revalidatePath("/", "layout");
 }
 
-/** Sparar vilka klasser en lektion/områdesplanering gäller. Bara klasser i det valda ämnet godtas. */
+/**
+ * Sparar vilka klasser en lektion/områdesplanering gäller. Klasserna väljs bland klasserna i
+ * lärarens schema (Skapa schema) och sparas med sitt korta namn (7A, 8B) utan koppling till ämne.
+ */
 async function syncClasses(
   supabase: Awaited<ReturnType<typeof requireUser>>["supabase"],
   kind: "lesson" | "area",
@@ -261,22 +265,57 @@ async function syncClasses(
   subjectId: string | null,
   requested: string[],
 ) {
-  let valid: string[] = [];
-  if (subjectId && requested.length) {
-    const { data } = await supabase.from("classes").select("id").eq("subject_id", subjectId).in("id", requested.slice(0, 100));
-    valid = (data ?? []).map((c) => c.id);
-  }
+  const names = uniqueClassNames(requested.map((n) => n.slice(0, 40))).slice(0, 40);
+  const ids = names.length ? await classIdsFor(supabase, names, subjectId) : [];
   if (kind === "lesson") {
     await supabase.from("lesson_classes").delete().eq("lesson_id", ownerId);
-    if (valid.length) await supabase.from("lesson_classes").insert(valid.map((class_id) => ({ lesson_id: ownerId, class_id })));
+    if (ids.length) await supabase.from("lesson_classes").insert(ids.map((class_id) => ({ lesson_id: ownerId, class_id })));
   } else {
     await supabase.from("area_plan_classes").delete().eq("area_plan_id", ownerId);
-    if (valid.length) await supabase.from("area_plan_classes").insert(valid.map((class_id) => ({ area_plan_id: ownerId, class_id })));
+    if (ids.length) await supabase.from("area_plan_classes").insert(ids.map((class_id) => ({ area_plan_id: ownerId, class_id })));
   }
 }
 
-function classIds(fd: FormData) {
-  return fd.getAll("class_ids").map(String).filter(Boolean);
+/** Hittar (eller skapar) lärarens klass för varje namn. "9 C" och "9C" blir samma klass. */
+async function classIdsFor(supabase: Supabase, names: string[], subjectId: string | null): Promise<string[]> {
+  const { data: existing } = await supabase.from("classes").select("id, name, subject_id");
+  const all = existing ?? [];
+  const find = (name: string) => {
+    const same = all.filter((c) => classKey(c.name) === classKey(name));
+    return same.find((c) => c.subject_id === null) ?? null;
+  };
+  const missing = names.filter((n) => !find(n));
+  if (missing.length) {
+    const { data: created, error } = await supabase
+      .from("classes")
+      .insert(missing.map((name) => ({ name, subject_id: null })))
+      .select("id, name, subject_id");
+    if (created) all.push(...created);
+    if (error) {
+      // Databasen är inte uppdaterad än (klasser måste då ha ett ämne): använd en befintlig klass med samma namn.
+      return names
+        .map((n) => {
+          const same = all.filter((c) => classKey(c.name) === classKey(n));
+          return (same.find((c) => c.subject_id === subjectId) ?? same[0])?.id ?? null;
+        })
+        .filter((id): id is string => !!id);
+    }
+  }
+  return names.map((n) => find(n)?.id).filter((id): id is string => !!id);
+}
+
+function classNames(fd: FormData) {
+  return fd.getAll("class_names").map(String).map((s) => s.trim()).filter(Boolean);
+}
+
+/** Filer som laddades upp i formuläret för en ny planering innan den var sparad. */
+function stagedFiles(fd: FormData) {
+  return parseArray(fd, "staged_files")
+    .filter((x): x is { path: string; name: string; mimeType: string | null; size: number } => {
+      const o = x as Record<string, unknown>;
+      return typeof o?.path === "string" && typeof o?.name === "string";
+    })
+    .slice(0, 50);
 }
 
 type Supabase = Awaited<ReturnType<typeof requireUser>>["supabase"];
@@ -348,7 +387,7 @@ export async function saveArea(_prev: FormState, fd: FormData): Promise<FormStat
     ? await supabase.from("area_plans").update(row).eq("id", id).select("id").single()
     : await supabase.from("area_plans").insert(row).select("id").single();
   if (res.error) return { error: dbError(res.error.message) };
-  await syncClasses(supabase, "area", res.data.id, row.subject_id, classIds(fd));
+  await syncClasses(supabase, "area", res.data.id, row.subject_id, classNames(fd));
   revalidatePath("/", "layout");
   redirect(`/omraden/${res.data.id}`);
 }
@@ -390,7 +429,9 @@ export async function saveLesson(_prev: FormState, fd: FormData): Promise<FormSt
     ? await supabase.from("lessons").update(row).eq("id", id).select("id").single()
     : await supabase.from("lessons").insert(row).select("id").single();
   if (res.error) return { error: dbError(res.error.message) };
-  await syncClasses(supabase, "lesson", res.data.id, row.subject_id, classIds(fd));
+  await syncClasses(supabase, "lesson", res.data.id, row.subject_id, classNames(fd));
+  const staged = stagedFiles(fd);
+  if (staged.length) await registerAttachments({ kind: "lesson", id: res.data.id }, staged);
   revalidatePath("/", "layout");
   redirect(`/lektioner/${res.data.id}`);
 }

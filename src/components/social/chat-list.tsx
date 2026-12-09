@@ -33,13 +33,13 @@ export function ChatList({ chats, activeId }: { chats: ChatSummary[]; activeId?:
             href={chatHref(c)}
             className={cn(
               "flex items-center gap-3 px-4 py-3 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40",
-              activeId === c.id && "bg-indigo-50/70 dark:bg-indigo-500/10",
+              activeId === c.id && "bg-accent-50/70 dark:bg-accent-500/10",
             )}
           >
             <span
               className={cn(
                 "grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold",
-                c.is_group ? "bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300" : "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300",
+                c.is_group ? "bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300" : "bg-accent-100 text-accent-700 dark:bg-accent-500/20 dark:text-accent-300",
               )}
             >
               {c.is_group ? <UsersRound className="size-4.5" /> : initials(c.title)}
@@ -54,7 +54,7 @@ export function ChatList({ chats, activeId }: { chats: ChatSummary[]; activeId?:
                   {c.last_message ? `${c.is_group || c.last_sender === "Du" ? `${c.last_sender}: ` : ""}${c.last_message}` : c.is_group ? `${c.member_count} medlemmar` : "Ingen chatt än"}
                 </span>
                 {c.unread > 0 && (
-                  <span className="shrink-0 rounded-full bg-indigo-600 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">{c.unread}</span>
+                  <span className="shrink-0 rounded-full bg-accent-600 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">{c.unread}</span>
                 )}
               </div>
             </div>

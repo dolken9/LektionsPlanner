@@ -5,6 +5,43 @@
 
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Appens accentfärg: babyblå (knappar, markeringar, hover). */
+  --color-accent-50: #f0f8fe;
+  --color-accent-100: #dff0fc;
+  --color-accent-200: #bfe3f8;
+  --color-accent-300: #93d0f2;
+  --color-accent-400: #5fb6e6;
+  --color-accent-500: #3a9ad6;
+  --color-accent-600: #1f7db8;
+  --color-accent-700: #1b6696;
+  --color-accent-800: #1b557b;
+  --color-accent-900: #1c4766;
+  --color-accent-950: #132d43;
+}
+
+/*
+ * Mörkt läge: neutrala grå toner i stället för blåsvarta, och babyblå knappar med mörk text.
+ * Gråskalan byts ut under .dark, så alla slate-klasser i appen följer med.
+ */
+html.dark {
+  --color-slate-50: #f6f7f8;
+  --color-slate-100: #ececee;
+  --color-slate-200: #dcdde0;
+  --color-slate-300: #c3c5c9;
+  --color-slate-400: #9da0a6;
+  --color-slate-500: #7a7e85;
+  --color-slate-600: #5b5f66;
+  --color-slate-700: #45484e;
+  --color-slate-800: #34363b;
+  --color-slate-900: #26282c;
+  --color-slate-950: #1b1c1f;
+
+  --color-accent-500: #a9dcf6;
+  --color-accent-600: #8fd0f1;
+}
+.dark :is(.bg-accent-600, .bg-accent-500).text-white {
+  color: var(--color-slate-950);
 }
 
 html {
@@ -53,16 +90,7 @@ html.theme-transition *::after {
   .animate-achievement-in, .animate-confetti { animation: none; }
 }
 
-/* Utskrift: avsnitt som läraren valt bort i verktygsraden döljs, och sidmarginaler sätts. */
-[data-hide~="kursplan"] [data-opt="kursplan"],
-[data-hide~="filer"] [data-opt="filer"],
-[data-hide~="lektioner"] [data-opt="lektioner"],
-[data-hide~="lektionsinnehall"] [data-opt="lektionsinnehall"],
-[data-hide~="detaljer"] [data-opt="detaljer"],
-[data-hide~="anteckningar"] [data-opt="anteckningar"] {
-  display: none;
-}
-
+/* Utskrift: sidmarginaler. Avsnitt som läraren valt bort döljs av utskriftsramen (print.tsx). */
 @page {
   size: A4;
   margin: 16mm 15mm;

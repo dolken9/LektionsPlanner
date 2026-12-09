@@ -23,7 +23,7 @@ function Step({ n, title, done, children }: { n: number; title: string; done?: b
         <span
           className={cn(
             "flex size-7 shrink-0 items-center justify-center rounded-full text-sm",
-            done ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300" : "bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300",
+            done ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300" : "bg-accent-100 dark:bg-accent-500/20 text-accent-700 dark:text-accent-300",
           )}
         >
           {done ? <Check className="size-4" /> : n}
@@ -95,7 +95,7 @@ export default async function CreateSchedulePage({ searchParams }: PageProps<"/s
             <li><b>Upprepa för dina andra klasser.</b> Allt du lägger till samlas i <i>Ditt schema</i> längst ner.</li>
           </ol>
           <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
-            Ditt schema gäller varje vecka och syns under <Link href="/lektioner" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Lektioner</Link>.
+            Ditt schema gäller varje vecka och syns under <Link href="/lektioner" className="font-medium text-accent-600 dark:text-accent-400 hover:underline">Lektioner</Link>.
             Där kan du klicka på ett pass för att planera lektionen med tid, ämne och klass ifyllda.
           </p>
         </Card>

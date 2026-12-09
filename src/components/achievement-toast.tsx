@@ -7,7 +7,7 @@ import { dismissAchievements } from "@/app/(app)/achievement-actions";
 import { TIER_STYLES, type Achievement } from "@/lib/achievements";
 import { cn } from "@/components/ui";
 
-const CONFETTI = ["bg-indigo-400", "bg-amber-400", "bg-emerald-400", "bg-rose-400", "bg-violet-400", "bg-sky-400"];
+const CONFETTI = ["bg-accent-400", "bg-amber-400", "bg-emerald-400", "bg-rose-400", "bg-violet-400", "bg-sky-400"];
 
 export function AchievementIcon({ achievement, className }: { achievement: Achievement; className?: string }) {
   const Icon = achievement.track === "planned" ? CalendarCheck : CircleCheckBig;
@@ -29,7 +29,7 @@ export function AchievementToast({ items }: { items: Achievement[] }) {
 
   return (
     <div role="status" aria-live="polite" className="fixed inset-x-4 bottom-4 z-50 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-96">
-      <div className="animate-achievement-in relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xl shadow-indigo-500/10 dark:border-slate-800 dark:bg-slate-900">
+      <div className="animate-achievement-in relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xl shadow-accent-500/10 dark:border-slate-800 dark:bg-slate-900">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-0">
           {CONFETTI.concat(CONFETTI).map((c, i) => (
             <span
@@ -51,7 +51,7 @@ export function AchievementToast({ items }: { items: Achievement[] }) {
             <AchievementIcon achievement={top} className="size-6" />
           </span>
           <div className="min-w-0 pr-6">
-            <p className="flex items-center gap-1.5 text-sm font-medium text-indigo-600 dark:text-indigo-400">
+            <p className="flex items-center gap-1.5 text-sm font-medium text-accent-600 dark:text-accent-400">
               <PartyPopper className="size-4" /> Grattis!
             </p>
             <h3 className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100">
@@ -70,7 +70,7 @@ export function AchievementToast({ items }: { items: Achievement[] }) {
             ) : (
               <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">{top.description}</p>
             )}
-            <Link href="/utmarkelser" onClick={close} className="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300">
+            <Link href="/utmarkelser" onClick={close} className="mt-3 inline-block text-sm font-medium text-accent-600 hover:text-accent-500 dark:text-accent-400 dark:hover:text-accent-300">
               Se alla utmärkelser →
             </Link>
           </div>

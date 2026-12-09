@@ -37,7 +37,7 @@ export function ShareInChatForm({ chatId, options }: { chatId: string; options: 
         )}
       </Select>
       <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-        <input type="checkbox" name="can_edit" defaultChecked className="size-4 rounded border-slate-300 text-indigo-600" />
+        <input type="checkbox" name="can_edit" defaultChecked className="size-4 rounded border-slate-300 text-accent-600" />
         Låt andra redigera (samplanering)
       </label>
       {state?.error && <Alert>{state.error}</Alert>}

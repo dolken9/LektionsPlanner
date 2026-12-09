@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         </div>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">{children}</div>
       </main>
-      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 dark:from-indigo-800 dark:via-indigo-900 dark:to-violet-950 lg:block">
+      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-accent-600 via-accent-700 to-sky-800 dark:from-accent-800 dark:via-accent-900 dark:to-sky-950 lg:block">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.18),transparent_45%)]" />
         <div className="relative flex h-full flex-col justify-end p-14 text-white">
           <div className="mb-10 space-y-3">
@@ -22,7 +22,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
             ].map(([t, d, w]) => (
               <div key={t} className={`${w} rounded-xl bg-white/10 px-5 py-4 ring-1 ring-white/20 backdrop-blur`}>
                 <div className="font-semibold">{t}</div>
-                <div className="text-sm text-indigo-100">{d}</div>
+                <div className="text-sm text-accent-100">{d}</div>
               </div>
             ))}
           </div>

@@ -122,7 +122,7 @@ export function Combobox({
         className={cn(
           "flex w-full items-center justify-between gap-2 rounded-lg bg-white dark:bg-slate-950/40 text-left shadow-sm ring-1 ring-inset transition",
           size === "sm" ? "h-8 px-2.5 text-xs" : "h-10 px-3 text-sm",
-          open ? "ring-2 ring-indigo-500" : "ring-slate-300 dark:ring-slate-700 hover:ring-slate-400 dark:hover:ring-slate-600",
+          open ? "ring-2 ring-accent-500" : "ring-slate-300 dark:ring-slate-700 hover:ring-slate-400 dark:hover:ring-slate-600",
           disabled && "cursor-not-allowed opacity-60",
         )}
       >
@@ -165,14 +165,14 @@ export function Combobox({
                   onClick={() => choose(o)}
                   className={cn(
                     "flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm",
-                    i === active ? "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-900 dark:text-indigo-100" : "text-slate-700 dark:text-slate-200",
+                    i === active ? "bg-accent-50 dark:bg-accent-500/15 text-accent-900 dark:text-accent-100" : "text-slate-700 dark:text-slate-200",
                   )}
                 >
                   <span className="min-w-0">
                     <span className="block truncate">{o.label}</span>
                     {o.hint && <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{o.hint}</span>}
                   </span>
-                  {isSelected && <Check className="size-4 shrink-0 text-indigo-600 dark:text-indigo-400" />}
+                  {isSelected && <Check className="size-4 shrink-0 text-accent-600 dark:text-accent-400" />}
                 </li>
               );
             })}

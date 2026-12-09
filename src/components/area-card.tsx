@@ -11,10 +11,10 @@ export function AreaCard({ area, lessonCount }: { area: AreaWithRefs; lessonCoun
   return (
     <Link
       href={`/omraden/${area.id}`}
-      className="group flex flex-col rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-800 transition hover:shadow-md hover:ring-indigo-300 dark:hover:ring-indigo-500/50"
+      className="group flex flex-col rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-800 transition hover:shadow-md hover:ring-accent-300 dark:hover:ring-accent-500/50"
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-300">{area.title}</h3>
+        <h3 className="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-accent-700 dark:group-hover:text-accent-300">{area.title}</h3>
         <Badge className={status?.cls}>{status?.label}</Badge>
       </div>
       <div className="mt-1 text-sm text-slate-500 dark:text-slate-400">{formatRange(area.start_date, area.end_date)}</div>

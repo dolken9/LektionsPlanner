@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { Paperclip } from "lucide-react";
 import { useActionState, useState } from "react";
 import { saveLesson, type FormState } from "@/app/(app)/actions";
-import type { AreaPlan, ClassRef, Lesson, SchoolClass, Subject } from "@/lib/data";
+import type { AreaPlan, ClassRef, Lesson, Subject } from "@/lib/data";
+import type { AttachmentView } from "@/lib/attachments";
+import { Attachments } from "@/components/attachments";
 import { LESSON_STATUS, type CentralContentRef, type CriteriaRef, type GradeSpan } from "@/lib/constants";
 import { Alert, Button, Card, Field, Input, Select, Textarea, buttonClass } from "@/components/ui";
 import { SyllabusPicker } from "@/components/syllabus-picker";
@@ -15,12 +18,18 @@ export function LessonForm({
   classes,
   areas,
   defaults,
+  userId,
+  files = [],
 }: {
+  userId: string;
+  /** Lektionens filer (bara när en befintlig lektion redigeras). */
+  files?: AttachmentView[];
   lesson?: Lesson & { classes?: ClassRef[] };
   subjects: Subject[];
-  classes: SchoolClass[];
+  /** Klasserna i lärarens schema (Skapa schema). */
+  classes: string[];
   areas: (Pick<AreaPlan, "id" | "title" | "subject_id" | "central_content"> & { classes?: ClassRef[] })[];
-  defaults?: { areaId?: string; date?: string; subjectId?: string; startTime?: string; duration?: number; title?: string; classIds?: string[] };
+  defaults?: { areaId?: string; date?: string; subjectId?: string; startTime?: string; duration?: number; title?: string; classNames?: string[] };
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveLesson, undefined);
   const initialArea = lesson?.area_plan_id ?? defaults?.areaId ?? "";
@@ -28,8 +37,8 @@ export function LessonForm({
   const [subjectId, setSubjectId] = useState(
     lesson?.subject_id ?? defaults?.subjectId ?? areas.find((a) => a.id === initialArea)?.subject_id ?? "",
   );
-  const [classIds, setClassIds] = useState<string[]>(
-    lesson ? (lesson.classes ?? []).map((c) => c.id) : defaults?.classIds ?? (areas.find((a) => a.id === initialArea)?.classes ?? []).map((c) => c.id),
+  const [classNames, setClassNames] = useState<string[]>(
+    lesson ? (lesson.classes ?? []).map((c) => c.name) : defaults?.classNames ?? (areas.find((a) => a.id === initialArea)?.classes ?? []).map((c) => c.name),
   );
   const subject = subjects.find((s) => s.id === subjectId);
   const span = (subject?.grade_span as GradeSpan) ?? null;
@@ -39,14 +48,10 @@ export function LessonForm({
     setAreaId(id);
     const a = areas.find((x) => x.id === id);
     if (a?.subject_id) changeSubject(a.subject_id);
-    if (a?.classes?.length) setClassIds(a.classes.map((c) => c.id));
+    if (a?.classes?.length) setClassNames(a.classes.map((c) => c.name));
   };
 
-  /** Klasser hör till ett ämne, så byter man ämne behålls bara klasser som finns i det nya. */
-  const changeSubject = (id: string) => {
-    setSubjectId(id);
-    setClassIds((cur) => cur.filter((cid) => classes.some((c) => c.id === cid && c.subject_id === id)));
-  };
+  const changeSubject = setSubjectId;
 
   const visibleAreas = subjectId ? areas.filter((a) => !a.subject_id || a.subject_id === subjectId || a.id === areaId) : areas;
 
@@ -72,7 +77,7 @@ export function LessonForm({
             </Field>
           </div>
           <Field label="Klasser" hint="Vilka klasser lektionen är för. Du kan välja flera.">
-            <ClassPicker classes={classes} subjectId={subjectId} selected={classIds} onChange={setClassIds} />
+            <ClassPicker options={classes} selected={classNames} onChange={setClassNames} />
           </Field>
           <div className="grid gap-4 sm:grid-cols-4">
             <Field label="Datum" htmlFor="lesson_date" className="sm:col-span-2">
@@ -109,14 +114,22 @@ export function LessonForm({
               placeholder={"Start (10 min): …\nArbete (35 min): …\nAvslut (10 min): …"}
             />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Material" htmlFor="materials">
-              <Textarea id="materials" name="materials" defaultValue={lesson?.materials ?? ""} className="min-h-20" placeholder="Läromedel, länkar, utrustning…" />
-            </Field>
-            <Field label="Läxa" htmlFor="homework">
-              <Textarea id="homework" name="homework" defaultValue={lesson?.homework ?? ""} className="min-h-20" />
-            </Field>
-          </div>
+          <Field label="Material" htmlFor="materials">
+            <Textarea id="materials" name="materials" defaultValue={lesson?.materials ?? ""} className="min-h-20" placeholder="Läromedel, länkar, utrustning…" />
+            <div className="mt-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200 dark:bg-slate-800/40 dark:ring-slate-800">
+              <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <Paperclip className="size-3.5" /> Filer
+              </div>
+              {lesson ? (
+                <Attachments parent={{ kind: "lesson", id: lesson.id }} userId={userId} files={files} emptyText="Inga filer ännu." />
+              ) : (
+                <Attachments userId={userId} files={[]} stageName="staged_files" emptyText="Inga filer ännu. Filerna sparas med lektionen." />
+              )}
+            </div>
+          </Field>
+          <Field label="Läxa" htmlFor="homework">
+            <Textarea id="homework" name="homework" defaultValue={lesson?.homework ?? ""} className="min-h-20" />
+          </Field>
           <Field label="Anteckningar" htmlFor="notes" hint="Anpassningar, elever att tänka på, praktiska saker.">
             <Textarea id="notes" name="notes" defaultValue={lesson?.notes ?? ""} className="min-h-20" />
           </Field>

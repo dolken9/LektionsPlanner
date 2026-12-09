@@ -30,9 +30,9 @@ import { UnreadBadge } from "@/components/social/unread-badge";
 const nav = [
   { href: "/oversikt", label: "Översikt", icon: LayoutDashboard },
   { href: "/lektioner", label: "Lektioner", icon: BookOpenCheck },
-  { href: "/skapa-schema", label: "Skapa schema", icon: CalendarPlus },
   { href: "/omraden", label: "Områdesplaneringar", icon: CalendarRange },
   { href: "/block", label: "Block", icon: Layers },
+  { href: "/skapa-schema", label: "Skapa schema", icon: CalendarPlus },
   { href: "/utmarkelser", label: "Utmärkelser", icon: Trophy },
 ];
 const navSocial = [
@@ -58,10 +58,10 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         onClick={onNavigate}
         className={cn(
           "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-          active ? "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100",
+          active ? "bg-accent-50 dark:bg-accent-500/15 text-accent-700 dark:text-accent-300" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100",
         )}
       >
-        <Icon className={cn("size-4.5", active ? "text-indigo-600 dark:text-indigo-400" : "text-slate-400 dark:text-slate-500")} />
+        <Icon className={cn("size-4.5", active ? "text-accent-600 dark:text-accent-400" : "text-slate-400 dark:text-slate-500")} />
         {label}
         {href === "/chatt" && <UnreadBadge />}
       </Link>
@@ -93,7 +93,7 @@ function UserBox({ name, email }: { name: string; email: string }) {
     <div className="space-y-3 border-t border-slate-200 dark:border-slate-800 pt-4">
       <ThemeToggle persist className="flex w-full" />
       <div className="flex items-center gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-indigo-100 dark:from-indigo-500/20 to-violet-100 dark:to-violet-500/20 text-sm font-semibold text-indigo-700 dark:text-indigo-300">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent-100 dark:from-accent-500/20 to-sky-100 dark:to-sky-500/20 text-sm font-semibold text-accent-700 dark:text-accent-300">
           {initials || "?"}
         </span>
         <div className="min-w-0 flex-1">

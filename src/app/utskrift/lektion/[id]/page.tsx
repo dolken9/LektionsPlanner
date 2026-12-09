@@ -18,11 +18,19 @@ export default async function PrintLessonPage({ params }: PageProps<"/utskrift/l
 
   return (
     <PrintShell
+      title="Lektion"
       backHref={`/lektioner/${lesson.id}`}
       options={[
         { key: "kursplan", label: "Kursplanekoppling" },
-        { key: "anteckningar", label: "Anteckningar och reflektion", on: false },
+        { key: "anteckningar", label: "Anteckningar", on: false },
+        { key: "reflektion", label: "Reflektion", on: false },
         { key: "filer", label: "Fillista" },
+        { key: "vikarie", label: "Rader för vikarien", on: false },
+      ]}
+      presets={[
+        { label: "Standard", keys: ["kursplan", "filer"] },
+        { label: "För vikarie", keys: ["anteckningar", "filer", "vikarie"] },
+        { label: "Allt", keys: ["kursplan", "anteckningar", "reflektion", "filer"] },
       ]}
     >
       <PrintHeader
@@ -44,12 +52,20 @@ export default async function PrintLessonPage({ params }: PageProps<"/utskrift/l
             { title: "Material", text: lesson.materials },
             { title: "Läxa", text: lesson.homework },
             { title: "Anteckningar", text: lesson.notes, opt: "anteckningar" },
-            { title: "Reflektion", text: lesson.reflection, opt: "anteckningar" },
+            { title: "Reflektion", text: lesson.reflection, opt: "reflektion" },
           ]}
         />
       </div>
       <PrintSyllabus content={lesson.central_content} criteria={lesson.grading_criteria} />
       <PrintFiles files={files} />
+      <PrintSection title="Till vikarien" opt="vikarie">
+        <p className="mb-1 text-sm text-slate-600">Hur gick lektionen? Skriv gärna om närvaro, vad klassen hann med och annat läraren behöver veta.</p>
+        <div aria-hidden className="space-y-0">
+          {Array.from({ length: 7 }, (_, i) => (
+            <div key={i} className="h-8 border-b border-slate-300" />
+          ))}
+        </div>
+      </PrintSection>
       <PrintFooter />
     </PrintShell>
   );

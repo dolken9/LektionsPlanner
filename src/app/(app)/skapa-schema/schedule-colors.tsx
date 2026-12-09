@@ -24,7 +24,7 @@ export function ScheduleColorSettings({ classNames, colors }: { classNames: stri
                 className={cn(
                   "rounded-md px-3 py-1 text-sm font-medium transition",
                   colors.by === by
-                    ? "bg-indigo-600 text-white dark:bg-indigo-500"
+                    ? "bg-accent-600 text-white dark:bg-accent-500"
                     : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800",
                 )}
               >

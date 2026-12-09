@@ -109,7 +109,7 @@ export function SchoolForm({
       <input type="hidden" name="skola24_unit_name" value={unitName} />
       {!hasSchool && (
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="set_school" defaultChecked className="size-4 rounded border-slate-300 dark:border-slate-700 text-indigo-600 dark:text-indigo-400" />
+          <input type="checkbox" name="set_school" defaultChecked className="size-4 rounded border-slate-300 dark:border-slate-700 text-accent-600 dark:text-accent-400" />
           Använd skolan som skola i min profil
         </label>
       )}

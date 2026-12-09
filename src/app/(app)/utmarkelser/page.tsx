@@ -38,7 +38,7 @@ export default async function AchievementsPage() {
               <div className="text-sm font-medium text-slate-500 dark:text-slate-400">{label}</div>
               <div className="mt-1 text-3xl font-semibold tracking-tight">{count}</div>
               <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all" style={{ width: `${pct}%` }} />
+                <div className="h-full rounded-full bg-gradient-to-r from-accent-500 to-sky-400 transition-all" style={{ width: `${pct}%` }} />
               </div>
               <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
                 {next ? (

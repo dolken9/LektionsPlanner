@@ -20,8 +20,8 @@ export function SharedList({ shares, me }: { shares: SharedPlanning[]; me: strin
         const Icon = TYPE_ICON[type] ?? Layers;
         return (
           <li key={s.share_id} className="flex items-center gap-2 px-4 py-3">
-            <Link href={sharedHref(type, s.item_id)} className="flex min-w-0 flex-1 items-center gap-3 hover:text-indigo-700 dark:hover:text-indigo-300">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
+            <Link href={sharedHref(type, s.item_id)} className="flex min-w-0 flex-1 items-center gap-3 hover:text-accent-700 dark:hover:text-accent-300">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-50 text-accent-600 dark:bg-accent-500/15 dark:text-accent-400">
                 <Icon className="size-4" />
               </span>
               <div className="min-w-0 flex-1">

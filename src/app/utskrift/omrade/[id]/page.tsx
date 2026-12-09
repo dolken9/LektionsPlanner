@@ -16,6 +16,7 @@ export default async function PrintAreaPage({ params }: PageProps<"/utskrift/omr
 
   return (
     <PrintShell
+      title="Områdesplanering"
       backHref={`/omraden/${area.id}`}
       options={[
         { key: "lektioner", label: "Lektionslista" },

@@ -19,7 +19,7 @@ export default async function BlocksPage({ searchParams }: PageProps<"/block">) 
   const rows: TimelineRow[] = inYear.map((b) => ({
     key: b.id,
     label: (
-      <Link href={`/block/${b.id}`} className="flex min-w-0 items-center gap-2 hover:text-indigo-700 dark:hover:text-indigo-300">
+      <Link href={`/block/${b.id}`} className="flex min-w-0 items-center gap-2 hover:text-accent-700 dark:hover:text-accent-300">
         <ColorDot colorKey={b.color} className="shrink-0" />
         <span className="truncate">{b.title}</span>
       </Link>
@@ -84,10 +84,10 @@ export default async function BlocksPage({ searchParams }: PageProps<"/block">) 
             const n = areas.filter((a) => a.block_id === b.id).length;
             const terms = new Set([termOf(b.start_date).label, termOf(b.end_date).label]);
             return (
-              <Link key={b.id} href={`/block/${b.id}`} className="group rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-800 transition hover:shadow-md hover:ring-indigo-300 dark:hover:ring-indigo-500/50">
+              <Link key={b.id} href={`/block/${b.id}`} className="group rounded-2xl bg-white dark:bg-slate-900 p-5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-800 transition hover:shadow-md hover:ring-accent-300 dark:hover:ring-accent-500/50">
                 <div className="flex items-center gap-2">
                   <ColorDot colorKey={b.color} />
-                  <h3 className="font-semibold group-hover:text-indigo-700 dark:group-hover:text-indigo-300">{b.title}</h3>
+                  <h3 className="font-semibold group-hover:text-accent-700 dark:group-hover:text-accent-300">{b.title}</h3>
                 </div>
                 <div className="mt-1 text-sm text-slate-500 dark:text-slate-400">{formatRange(b.start_date, b.end_date)} · {[...terms].join(" – ")}</div>
                 <div className="mt-4 flex flex-wrap items-center gap-2">

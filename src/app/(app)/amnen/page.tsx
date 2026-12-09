@@ -71,9 +71,9 @@ export default async function SubjectsPage() {
                             aria-label={`Lägg till klass i ${s.name}`}
                             placeholder="t.ex. 8C, 9A"
                             maxLength={200}
-                            className="h-7 w-28 rounded-md border-0 bg-white dark:bg-slate-950/40 px-2 text-sm text-slate-900 dark:text-slate-100 ring-1 ring-inset ring-slate-300 dark:ring-slate-700 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-indigo-500"
+                            className="h-7 w-28 rounded-md border-0 bg-white dark:bg-slate-950/40 px-2 text-sm text-slate-900 dark:text-slate-100 ring-1 ring-inset ring-slate-300 dark:ring-slate-700 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-accent-500"
                           />
-                          <button title="Lägg till klass" className="inline-flex size-7 items-center justify-center rounded-md text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/15">
+                          <button title="Lägg till klass" className="inline-flex size-7 items-center justify-center rounded-md text-accent-600 dark:text-accent-400 hover:bg-accent-50 dark:hover:bg-accent-500/15">
                             <Plus className="size-4" />
                           </button>
                         </form>
