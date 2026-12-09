@@ -6,9 +6,9 @@ export type Database = {
   public: {
     Tables: {
       profiles: {
-        Row: {id: string; full_name: string | null; school: string | null; grade_spans: string[]; onboarded: boolean; theme: string; skola24_host: string | null; skola24_unit_guid: string | null; skola24_unit_name: string | null; skola24_signature: string | null; created_at: string; updated_at: string }
-        Insert: {id: string; full_name?: string | null; school?: string | null; grade_spans?: string[]; onboarded?: boolean; theme?: string; skola24_host?: string | null; skola24_unit_guid?: string | null; skola24_unit_name?: string | null; skola24_signature?: string | null; created_at?: string; updated_at?: string }
-        Update: {id?: string; full_name?: string | null; school?: string | null; grade_spans?: string[]; onboarded?: boolean; theme?: string; skola24_host?: string | null; skola24_unit_guid?: string | null; skola24_unit_name?: string | null; skola24_signature?: string | null; created_at?: string; updated_at?: string }
+        Row: {id: string; full_name: string | null; school: string | null; grade_spans: string[]; onboarded: boolean; theme: string; skola24_host: string | null; skola24_unit_guid: string | null; skola24_unit_name: string | null; skola24_signature: string | null; schedule_color_by: string; created_at: string; updated_at: string }
+        Insert: {id: string; full_name?: string | null; school?: string | null; grade_spans?: string[]; onboarded?: boolean; theme?: string; skola24_host?: string | null; skola24_unit_guid?: string | null; skola24_unit_name?: string | null; skola24_signature?: string | null; schedule_color_by?: string; created_at?: string; updated_at?: string }
+        Update: {id?: string; full_name?: string | null; school?: string | null; grade_spans?: string[]; onboarded?: boolean; theme?: string; skola24_host?: string | null; skola24_unit_guid?: string | null; skola24_unit_name?: string | null; skola24_signature?: string | null; schedule_color_by?: string; created_at?: string; updated_at?: string }
         Relationships: []
       }
       subjects: {
@@ -58,6 +58,12 @@ export type Database = {
         Insert: {area_plan_id: string; class_id: string; user_id?: string }
         Update: {area_plan_id?: string; class_id?: string; user_id?: string }
         Relationships: [{ foreignKeyName: "area_plan_classes_area_plan_id_fkey"; columns: ["area_plan_id"]; isOneToOne: false; referencedRelation: "area_plans"; referencedColumns: ["id"] }, { foreignKeyName: "area_plan_classes_class_id_fkey"; columns: ["class_id"]; isOneToOne: false; referencedRelation: "classes"; referencedColumns: ["id"] }]
+      }
+      class_colors: {
+        Row: {user_id: string; class_key: string; color: string; updated_at: string }
+        Insert: {user_id?: string; class_key: string; color: string; updated_at?: string }
+        Update: {user_id?: string; class_key?: string; color?: string; updated_at?: string }
+        Relationships: []
       }
       achievements: {
         Row: {user_id: string; key: string; earned_at: string; seen_at: string | null }

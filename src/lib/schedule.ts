@@ -15,6 +15,8 @@ export type SchedulePass = {
   details: string[];
   subjectId: string | null;
   classId: string | null;
+  /** Klassens namn i Skola24, t.ex. "9C" (tomt om passet saknar klass). */
+  className: string;
 };
 
 /** ISO-vecka och ISO-år för veckan som börjar på måndagen `monday`. */
@@ -70,6 +72,7 @@ export function slotToPass(slot: ScheduleSlot, monday: string): SchedulePass {
     details: [slot.class_name, slot.details ?? slot.room ?? ""].filter(Boolean),
     subjectId: slot.subject_id,
     classId: slot.class_id,
+    className: slot.class_name,
   };
 }
 
