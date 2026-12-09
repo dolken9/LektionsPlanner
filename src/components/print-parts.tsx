@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Json } from "@/lib/database.types";
 import type { CentralContentRef, CriteriaRef } from "@/lib/constants";
-import { formatBytes, type AttachmentView } from "@/lib/attachments";
+import { downloadUrl, formatBytes, type AttachmentView } from "@/lib/attachments";
 import { cn } from "@/components/ui";
 
 /** Sidhuvud på utskriften. */
@@ -32,15 +32,22 @@ export function PrintText({ text, empty = "—" }: { text: string | null | undef
 }
 
 /** Visar text-avsnitt som har innehåll, i två spalter när det får plats. */
-export function PrintFields({ fields, opt }: { fields: { title: string; text: string | null | undefined; opt?: string }[]; opt?: string }) {
-  const shown = fields.filter((f) => f.text);
+export function PrintFields({
+  fields,
+  opt,
+}: {
+  fields: { title: string; text: string | null | undefined; opt?: string; files?: AttachmentView[] }[];
+  opt?: string;
+}) {
+  const shown = fields.filter((f) => f.text || f.files?.length);
   if (!shown.length) return null;
   return (
     <div data-opt={opt} className="grid gap-x-6 gap-y-3 sm:grid-cols-2 print:grid-cols-2">
       {shown.map((f) => (
-        <div key={f.title} data-opt={f.opt} className={cn("break-inside-avoid", (f.text?.length ?? 0) > 280 && "sm:col-span-2 print:col-span-2")}>
+        <div key={f.title} data-opt={f.opt} className={cn("break-inside-avoid", ((f.text?.length ?? 0) > 280 || (f.files?.length ?? 0) > 2) && "sm:col-span-2 print:col-span-2")}>
           <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{f.title}</div>
-          <p className="whitespace-pre-wrap text-sm leading-relaxed">{f.text}</p>
+          {f.text && <p className="whitespace-pre-wrap text-sm leading-relaxed">{f.text}</p>}
+          {f.files && <PrintFileLinks files={f.files} />}
         </div>
       ))}
     </div>
@@ -93,17 +100,41 @@ export function PrintSyllabus({ content, criteria, opt = "kursplan" }: { content
   );
 }
 
+/**
+ * Filer som klickbara länkar (öppna, eller ladda ner). Länkarna följer med när sidan sparas som PDF.
+ * Med `opt` döljs listan när läraren väljer bort filer.
+ */
+export function PrintFileLinks({ files, opt = "filer" }: { files: AttachmentView[]; opt?: string }) {
+  if (!files.length) return null;
+  return (
+    <ul data-opt={opt} className="mt-1 ml-5 list-disc text-sm">
+      {files.map((f) => (
+        <li key={f.id}>
+          {f.url ? (
+            <a href={f.url} target="_blank" rel="noopener noreferrer" className="text-sky-700 underline decoration-sky-300 underline-offset-2 hover:decoration-sky-700">
+              {f.name}
+            </a>
+          ) : (
+            f.name
+          )}{" "}
+          <span className="text-slate-500">({formatBytes(f.sizeBytes)})</span>
+          {f.url && (
+            <>
+              <span className="text-slate-400"> · </span>
+              <a href={downloadUrl(f)!} className="text-xs text-slate-500 underline underline-offset-2 hover:text-slate-800">Ladda ner</a>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function PrintFiles({ files, title = "Filer", opt = "filer" }: { files: AttachmentView[]; title?: string; opt?: string }) {
   if (!files.length) return null;
   return (
     <PrintSection title={title} opt={opt}>
-      <ul className="ml-5 list-disc text-sm">
-        {files.map((f) => (
-          <li key={f.id}>
-            {f.name} <span className="text-slate-500">({formatBytes(f.sizeBytes)})</span>
-          </li>
-        ))}
-      </ul>
+      <PrintFileLinks files={files} opt={opt} />
     </PrintSection>
   );
 }

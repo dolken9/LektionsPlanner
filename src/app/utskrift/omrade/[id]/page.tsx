@@ -1,3 +1,4 @@
+import { LONG_LINK_SECONDS } from "@/lib/attachments";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getArea, getAttachments, getLessons } from "@/lib/data";
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Skriv ut områdesplanering" };
 
 export default async function PrintAreaPage({ params }: PageProps<"/utskrift/omrade/[id]">) {
   const { id } = await params;
-  const [area, lessons, files] = await Promise.all([getArea(id), getLessons({ areaId: id }), getAttachments({ kind: "area", id })]);
+  const [area, lessons, files] = await Promise.all([getArea(id), getLessons({ areaId: id }), getAttachments({ kind: "area", id }, LONG_LINK_SECONDS)]);
   if (!area) notFound();
 
   return (

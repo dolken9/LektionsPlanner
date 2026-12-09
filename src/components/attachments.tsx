@@ -28,7 +28,9 @@ import {
   formatBytes,
   previewKind,
   safeStorageName,
+  downloadUrl,
   type AttachmentParent,
+  type LessonSection,
   type AttachmentView,
 } from "@/lib/attachments";
 import { deleteAttachment, registerAttachments } from "@/app/(app)/attachment-actions";
@@ -50,11 +52,6 @@ function iconFor(f: AttachmentView) {
   return FileIcon;
 }
 
-function downloadUrl(f: AttachmentView) {
-  if (!f.url) return null;
-  return `${f.url}${f.url.includes("?") ? "&" : "?"}download=${encodeURIComponent(f.name)}`;
-}
-
 /** Lista med filer, uppladdning (knapp eller dra och släpp) och förhandsgranskning. */
 export function Attachments({
   parent,
@@ -63,8 +60,14 @@ export function Attachments({
   emptyText = "Inga filer ännu.",
   readOnly = false,
   stageName,
+  section,
+  compact = false,
 }: {
   parent?: AttachmentParent;
+  /** Rutan i lektionen som filerna hör till (t.ex. Material eller Läxa). */
+  section?: LessonSection;
+  /** Liten variant under en textruta: ingen tom-text och en diskret knapp. */
+  compact?: boolean;
   /**
    * För en planering som inte är sparad än: filerna laddas upp direkt men kopplas till planeringen
    * först när formuläret sparas. Uppgifterna skickas med formuläret i ett dolt fält med det här namnet.
@@ -99,7 +102,7 @@ export function Attachments({
       return;
     }
     const supabase = createClient();
-    const done: { path: string; name: string; mimeType: string | null; size: number }[] = [];
+    const done: StagedFile[] = [];
     const failed: string[] = [];
     for (const [i, file] of all.entries()) {
       setUploading(all.length > 1 ? `Laddar upp ${i + 1} av ${all.length}…` : `Laddar upp ${file.name}…`);
@@ -108,11 +111,11 @@ export function Attachments({
         .from(ATTACHMENT_BUCKET)
         .upload(path, file, { contentType: file.type || undefined, upsert: false });
       if (upErr) failed.push(file.name);
-      else done.push({ path, name: file.name, mimeType: file.type || null, size: file.size });
+      else done.push({ path, name: file.name, mimeType: file.type || null, size: file.size, section: section ?? null });
     }
     if (done.length && parent) {
       setUploading("Sparar…");
-      const res = await registerAttachments(parent, done);
+      const res = await registerAttachments(parent, done, section);
       if (res.error) setError(res.error);
     } else if (done.length) {
       setStaged((cur) => [...cur, ...done]);
@@ -139,10 +142,10 @@ export function Attachments({
       onDragOver={canUpload ? (e) => { e.preventDefault(); setDragging(true); } : undefined}
       onDragLeave={canUpload ? () => setDragging(false) : undefined}
       onDrop={canUpload ? onDrop : undefined}
-      className={cn("space-y-3 rounded-xl transition", dragging && "bg-accent-50/70 ring-2 ring-accent-300 dark:bg-accent-500/10 dark:ring-accent-500/50")}
+      className={cn(compact ? "space-y-1.5 rounded-lg transition" : "space-y-3 rounded-xl transition", dragging && "bg-accent-50/70 ring-2 ring-accent-300 dark:bg-accent-500/10 dark:ring-accent-500/50")}
     >
       {files.length + staged.length === 0 ? (
-        <p className="text-sm text-slate-400 dark:text-slate-500">{emptyText}</p>
+        compact ? null : <p className="text-sm text-slate-400 dark:text-slate-500">{emptyText}</p>
       ) : (
         <ul className="space-y-1.5">
           {files.map((f) => (
@@ -157,7 +160,28 @@ export function Attachments({
 
       {error && <Alert>{error}</Alert>}
 
-      {canUpload && (
+      {canUpload && compact && (
+        <div className="print:hidden">
+          <input
+            ref={inputRef}
+            type="file"
+            multiple
+            className="hidden"
+            onChange={(e) => e.target.files && void upload(e.target.files)}
+          />
+          <button
+            type="button"
+            disabled={!!uploading}
+            onClick={() => inputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-accent-700 disabled:opacity-60 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-accent-300"
+            title="Ladda upp filer, eller dra och släpp dem här"
+          >
+            <Paperclip className="size-3.5" /> {uploading ?? "Bifoga fil"}
+          </button>
+        </div>
+      )}
+
+      {canUpload && !compact && (
         <div className="flex flex-wrap items-center gap-3 print:hidden">
           <input
             ref={inputRef}
@@ -178,7 +202,7 @@ export function Attachments({
   );
 }
 
-type StagedFile = { path: string; name: string; mimeType: string | null; size: number };
+type StagedFile = { path: string; name: string; mimeType: string | null; size: number; section?: string | null };
 
 /** En fil som är uppladdad men sparas med planeringen först när formuläret skickas. */
 function StagedRow({ file, onRemove }: { file: StagedFile; onRemove: () => void }) {

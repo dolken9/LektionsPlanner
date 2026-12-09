@@ -5,7 +5,7 @@ import { getWeekPasses, type SchedulePass } from "@/lib/schedule";
 import { CLASS_COLORS, classColorKey, passStyle, type ScheduleColors } from "@/lib/class-colors";
 import { addDays, formatShort, isoWeek, startOfWeek, todayISO, weekdayShort } from "@/lib/dates";
 import { ButtonLink, PageHeader, buttonClass, cn } from "@/components/ui";
-import { LessonCard } from "@/components/lesson-card";
+import { LessonCard, PlanMark, isPlanned } from "@/components/lesson-card";
 
 export const metadata = { title: "Lektioner" };
 
@@ -21,6 +21,10 @@ export default async function LessonsPage({ searchParams }: PageProps<"/lektione
   const hasWeekend = lessons.some((l) => l.lesson_date > addDays(monday, 4)) || passes.some((p) => p.day > 5);
   const days = Array.from({ length: hasWeekend ? 7 : 5 }, (_, i) => addDays(monday, i));
   const isThisWeek = monday === startOfWeek(today);
+  // Hur mycket av veckan som är planerat: lektioner med mål eller genomförande, av alla lektioner och pass.
+  const active = lessons.filter((l) => l.status !== "installd");
+  const plannedCount = active.filter((l) => isPlanned(l) || l.status === "genomford").length;
+  const totalCount = active.length + passes.length;
 
   return (
     <>
@@ -48,6 +52,23 @@ export default async function LessonsPage({ searchParams }: PageProps<"/lektione
       </div>
 
       {allPasses.length === 0 && <ScheduleNotice />}
+
+      {totalCount > 0 && (
+        <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-white px-3 py-2 text-xs text-slate-500 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-400 dark:ring-slate-800">
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-slate-800 dark:text-slate-100">
+              {plannedCount} av {totalCount} planerade
+            </span>
+            <span className="h-1.5 w-28 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <span className="block h-full rounded-full bg-accent-500" style={{ width: `${Math.round((plannedCount / totalCount) * 100)}%` }} />
+            </span>
+          </div>
+          <span className="inline-flex items-center gap-1.5"><PlanMark state="planned" /> Planerad</span>
+          <span className="inline-flex items-center gap-1.5"><PlanMark state="started" /> Påbörjad</span>
+          <span className="inline-flex items-center gap-1.5"><PlanMark state="empty" /> Inte planerad</span>
+          <span className="inline-flex items-center gap-1.5"><PlanMark state="done" /> Genomförd</span>
+        </div>
+      )}
 
       <div className={cn("grid gap-3", hasWeekend ? "md:grid-cols-7" : "md:grid-cols-5")}>
         {days.map((d) => {
@@ -104,10 +125,11 @@ function PassCard({ pass, colors }: { pass: SchedulePass; colors: ScheduleColors
   return (
     <Link
       href={`/lektioner/ny?${params}`}
-      title="Från ditt schema. Klicka för att planera lektionen."
+      title="Inte planerad än. Klicka för att planera lektionen."
       className={cn("relative block overflow-hidden rounded-xl py-2 pl-3.5 pr-2.5 text-xs ring-1 transition hover:brightness-95 dark:hover:brightness-125", style.card)}
     >
-      <span className={cn("absolute inset-y-0 left-0 w-1", style.bar)} />
+      <span className={cn("absolute inset-y-0 left-0 w-1 opacity-50", style.bar)} />
+      <PlanMark state="empty" className="absolute right-1.5 top-1.5" />
       <div className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
         <CalendarClock className="size-3.5 shrink-0" /> {pass.start}–{pass.end}
       </div>

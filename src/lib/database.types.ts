@@ -66,9 +66,9 @@ export type Database = {
         Relationships: []
       }
       attachments: {
-        Row: {id: string; user_id: string; block_id: string | null; area_plan_id: string | null; lesson_id: string | null; storage_path: string; name: string; mime_type: string | null; size_bytes: number; created_at: string }
-        Insert: {id?: string; user_id?: string; block_id?: string | null; area_plan_id?: string | null; lesson_id?: string | null; storage_path: string; name: string; mime_type?: string | null; size_bytes?: number; created_at?: string }
-        Update: {id?: string; user_id?: string; block_id?: string | null; area_plan_id?: string | null; lesson_id?: string | null; storage_path?: string; name?: string; mime_type?: string | null; size_bytes?: number; created_at?: string }
+        Row: {id: string; user_id: string; block_id: string | null; area_plan_id: string | null; lesson_id: string | null; storage_path: string; name: string; mime_type: string | null; size_bytes: number; created_at: string; section: string | null }
+        Insert: {id?: string; user_id?: string; block_id?: string | null; area_plan_id?: string | null; lesson_id?: string | null; storage_path: string; name: string; mime_type?: string | null; size_bytes?: number; created_at?: string; section?: string | null }
+        Update: {id?: string; user_id?: string; block_id?: string | null; area_plan_id?: string | null; lesson_id?: string | null; storage_path?: string; name?: string; mime_type?: string | null; size_bytes?: number; created_at?: string; section?: string | null }
         Relationships: [{ foreignKeyName: "attachments_block_id_fkey"; columns: ["block_id"]; isOneToOne: false; referencedRelation: "blocks"; referencedColumns: ["id"] }, { foreignKeyName: "attachments_area_plan_id_fkey"; columns: ["area_plan_id"]; isOneToOne: false; referencedRelation: "area_plans"; referencedColumns: ["id"] }, { foreignKeyName: "attachments_lesson_id_fkey"; columns: ["lesson_id"]; isOneToOne: false; referencedRelation: "lessons"; referencedColumns: ["id"] }]
       }
       achievements: {
