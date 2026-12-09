@@ -9,8 +9,8 @@ import { cn } from "@/components/ui";
  * Liten markering i kortets hörn så att man ser direkt i schemat vad som är klart:
  * fylld bock = planerad, grön bock = genomförd, tom ring = pass i schemat som inte är planerat än.
  */
-export function PlanMark({ state, className }: { state: "planned" | "done" | "empty" | "cancelled"; className?: string }) {
-  const base = "grid size-[18px] shrink-0 place-items-center rounded-full";
+export function PlanMark({ state, className, small = false }: { state: "planned" | "done" | "empty" | "cancelled"; className?: string; small?: boolean }) {
+  const base = cn("grid shrink-0 place-items-center rounded-full", small ? "size-3.5 [&_svg]:size-2.5" : "size-[18px]");
   switch (state) {
     case "done":
       return <span title="Genomförd" aria-label="Genomförd" className={cn(base, "bg-emerald-500 text-white", className)}><Check className="size-3" strokeWidth={3.5} /></span>;
