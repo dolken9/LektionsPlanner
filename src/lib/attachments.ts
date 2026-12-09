@@ -9,6 +9,28 @@ export type AttachmentParent = { kind: "block" | "area" | "lesson"; id: string }
 
 export const PARENT_COLUMN = { block: "block_id", area: "area_plan_id", lesson: "lesson_id" } as const;
 
+/** Rutorna i en lektion som kan ha egna filer. Filer utan ruta visas under Material. */
+export const LESSON_SECTIONS = {
+  goals: "Lektionens mål",
+  content: "Genomförande",
+  materials: "Material",
+  homework: "Läxa",
+  notes: "Anteckningar",
+} as const;
+export type LessonSection = keyof typeof LESSON_SECTIONS;
+
+export function isLessonSection(v: unknown): v is LessonSection {
+  return typeof v === "string" && v in LESSON_SECTIONS;
+}
+
+/** Vilken ruta en fil hör till (äldre filer utan ruta hör till Material). */
+export function sectionOf(f: { section?: string | null }): LessonSection {
+  return isLessonSection(f.section) ? f.section : "materials";
+}
+
+/** Länkar i utskrift, PDF och mejl ska fungera länge efteråt (ett år). */
+export const LONG_LINK_SECONDS = 60 * 60 * 24 * 365;
+
 /** En fil som visas i appen, med en tidsbegränsad länk. */
 export type AttachmentView = {
   id: string;
@@ -17,7 +39,15 @@ export type AttachmentView = {
   sizeBytes: number;
   createdAt: string;
   url: string | null;
+  /** Rutan i lektionen som filen hör till (null för äldre filer och filer i block och områden). */
+  section?: string | null;
 };
+
+/** Länk som laddar ner filen i stället för att öppna den. */
+export function downloadUrl(f: Pick<AttachmentView, "url" | "name">) {
+  if (!f.url) return null;
+  return `${f.url}${f.url.includes("?") ? "&" : "?"}download=${encodeURIComponent(f.name)}`;
+}
 
 export type PreviewKind = "image" | "pdf" | "video" | "audio" | "text" | "office" | "none";
 

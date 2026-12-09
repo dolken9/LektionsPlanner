@@ -5,6 +5,8 @@ import { CalendarRange, CheckCircle2, Clock, Copy, Pencil, Printer, RotateCcw } 
 import { getAreas, getAttachments, getLesson } from "@/lib/data";
 import { requireUser } from "@/lib/supabase/server";
 import { Attachments } from "@/components/attachments";
+import { DownloadMenu, EmailButton } from "@/components/lesson-export";
+import { sectionOf, type LessonSection } from "@/lib/attachments";
 import { deleteLesson, duplicateLesson, setLessonArea, setLessonStatus } from "../../actions";
 import { LESSON_STATUS } from "@/lib/constants";
 import { formatRange, formatTime, formatWeekday, isoWeek, startOfWeek } from "@/lib/dates";
@@ -20,6 +22,11 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
   if (!lesson) notFound();
   const areaFiles = lesson.area ? await getAttachments({ kind: "area", id: lesson.area.id }) : [];
   const status = LESSON_STATUS[lesson.status as keyof typeof LESSON_STATUS];
+  const filesIn = (s: LessonSection) => files.filter((f) => sectionOf(f) === s);
+  /** Filerna i en ruta, med uppladdning direkt i rutan. */
+  const boxFiles = (s: LessonSection) => (
+    <Attachments parent={{ kind: "lesson", id: lesson.id }} section={s} userId={user.id} files={filesIn(s)} compact />
+  );
 
   return (
     <>
@@ -60,6 +67,8 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
               <Copy className="size-4" /> Duplicera
             </ActionButton>
             <ButtonLink href={`/utskrift/lektion/${lesson.id}`} variant="secondary"><Printer className="size-4" /> Skriv ut</ButtonLink>
+            <DownloadMenu lessonId={lesson.id} />
+            <EmailButton lessonId={lesson.id} title={lesson.title} canSend={!!process.env.RESEND_API_KEY} />
             <ButtonLink href={`/lektioner/${lesson.id}/redigera`}><Pencil className="size-4" /> Redigera</ButtonLink>
           </>
         }
@@ -84,11 +93,11 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader title="Lektionens mål" />
-            <div className="p-5"><Prose text={lesson.goals} empty="Inga mål angivna." /></div>
+            <div className="space-y-3 p-5"><Prose text={lesson.goals} empty="Inga mål angivna." />{boxFiles("goals")}</div>
           </Card>
           <Card>
             <CardHeader title="Genomförande" />
-            <div className="p-5"><Prose text={lesson.content} empty="Inget genomförande planerat ännu." /></div>
+            <div className="space-y-3 p-5"><Prose text={lesson.content} empty="Inget genomförande planerat ännu." />{boxFiles("content")}</div>
           </Card>
           <Card>
             <CardHeader title="Koppling till kursplanen" description="Från Skolverket" />
@@ -100,7 +109,7 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
             <CardHeader title="Material" description="Text, länkar och filer. Klicka på en fil för att visa den, även i helskärm för klassen." />
             <div className="space-y-5 p-5">
               <Prose text={lesson.materials} empty="Inget material beskrivet." />
-              <Attachments parent={{ kind: "lesson", id: lesson.id }} userId={user.id} files={files} emptyText="Inga filer i lektionen ännu." />
+              <Attachments parent={{ kind: "lesson", id: lesson.id }} section="materials" userId={user.id} files={filesIn("materials")} emptyText="Inga filer i materialet ännu." />
               {areaFiles.length > 0 && lesson.area && (
                 <div>
                   <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
@@ -113,11 +122,11 @@ export default async function LessonPage({ params }: PageProps<"/lektioner/[id]"
           </Card>
           <Card>
             <CardHeader title="Läxa" />
-            <div className="p-5"><Prose text={lesson.homework} empty="Ingen läxa." /></div>
+            <div className="space-y-3 p-5"><Prose text={lesson.homework} empty="Ingen läxa." />{boxFiles("homework")}</div>
           </Card>
           <Card>
             <CardHeader title="Anteckningar" />
-            <div className="p-5"><Prose text={lesson.notes} /></div>
+            <div className="space-y-3 p-5"><Prose text={lesson.notes} />{boxFiles("notes")}</div>
           </Card>
           <Card>
             <CardHeader title="Reflektion" />

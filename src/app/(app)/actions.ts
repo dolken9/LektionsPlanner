@@ -310,8 +310,18 @@ function classNames(fd: FormData) {
 
 /** Filer som laddades upp i formuläret för en ny planering innan den var sparad. */
 function stagedFiles(fd: FormData) {
-  return parseArray(fd, "staged_files")
-    .filter((x): x is { path: string; name: string; mimeType: string | null; size: number } => {
+  // Varje ruta i formuläret (Material, Läxa …) har ett eget dolt fält med samma namn.
+  return fd
+    .getAll("staged_files")
+    .flatMap((v) => {
+      try {
+        const parsed = JSON.parse(String(v));
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    })
+    .filter((x): x is { path: string; name: string; mimeType: string | null; size: number; section?: string | null } => {
       const o = x as Record<string, unknown>;
       return typeof o?.path === "string" && typeof o?.name === "string";
     })
@@ -471,7 +481,9 @@ async function copyAttachments(supabase: Supabase, fromLessonId: string, toLesso
     const path = [parts[0], crypto.randomUUID(), parts.at(-1)].join("/");
     const { error } = await supabase.storage.from(ATTACHMENT_BUCKET).copy(f.storage_path, path);
     if (error) continue;
-    await supabase.from("attachments").insert({ lesson_id: toLessonId, storage_path: path, name: f.name, mime_type: f.mime_type, size_bytes: f.size_bytes });
+    const row = { lesson_id: toLessonId, storage_path: path, name: f.name, mime_type: f.mime_type, size_bytes: f.size_bytes };
+    const { error: insErr } = await supabase.from("attachments").insert({ ...row, section: f.section ?? null });
+    if (insErr && /section/.test(insErr.message)) await supabase.from("attachments").insert(row);
   }
 }
 

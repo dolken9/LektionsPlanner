@@ -9,7 +9,8 @@ En webbapp för lärare i grundskolan (F–3, 4–6 och 7–9) som vill planera 
   Syllabus-API och kan kopplas till planeringar med ett klick.
 - **Skapa schema** – läraren väljer kommun och skola i Skola24, öppnar klassernas scheman och klickar på sina egna lektioner för att bygga ett eget veckoschema. Passen syns i veckovyn, och ett klick skapar en lektion med datum, tid, ämne och klass ifyllda.
 - **Filer i planeringarna** – ladda upp presentationer, arbetsblad, bilder, PDF:er och filmer till block, områden och lektioner. Filerna kan förhandsgranskas och visas i helskärm för klassen, och områdets filer syns i dess lektioner.
-- **Utskrift** – en ren utskriftsvy för block, områdesplaneringar och lektioner, där läraren väljer vad som ska med.
+- **Utskrift** – en ren utskriftsvy för block, områdesplaneringar och lektioner, där läraren väljer vad som ska med. Filerna är klickbara länkar.
+- **Ladda ner och mejla lektioner** – som PDF i samma stil som utskriften (eller Word för att kunna ändra). Filerna i PDF:en går att klicka på för att öppna eller ladda ner dem (länkarna gäller ett år). Mejl skickas direkt från appen om Resend är inställt (se nedan), annars öppnas lärarens eget mejlprogram med PDF:en.
 - **Inloggning** med e-post och lösenord (Supabase Auth). Microsoft-inloggning finns färdigbyggd men är avstängd tills vidare. Varje lärare ser bara sina egna planeringar (Row Level Security).
 
 ## Teknik
@@ -49,6 +50,12 @@ Skola24 har inget publikt API. Appen anropar samma interna tjänster som deras w
 ## Inloggning med Microsoft (avstängd tills vidare)
 
 Knappen visas inte förrän miljövariabeln `NEXT_PUBLIC_ENABLE_MICROSOFT_LOGIN=true` är satt. Microsoft kräver numera publisher verification (via Microsoft Partner Network) för att konton från andra organisationer, t.ex. skolkonton, ska kunna logga in utan att deras IT-avdelning godkänner appen. När det är på plats: följ [docs/inloggning-microsoft.md](docs/inloggning-microsoft.md) och sätt variabeln till `true`.
+
+## Mejla lektioner (valfritt)
+
+Utan inställningar fungerar *Mejla → Öppna i mitt mejlprogram*: på Windows, Mac och mobil läggs PDF:en direkt i ett nytt mejl via dela-menyn, annars laddas den ner och ett nytt mejl öppnas.
+
+För att skicka direkt från appen: skapa ett konto på [Resend](https://resend.com), verifiera en domän som avsändare och lägg in `RESEND_API_KEY` och `MAIL_FROM` i miljövariablerna. Svar på mejlen går till läraren som skickade.
 
 ## Publicera (Vercel)
 

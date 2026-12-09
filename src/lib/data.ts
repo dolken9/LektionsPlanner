@@ -147,8 +147,11 @@ export async function getScheduleColors(): Promise<ScheduleColors> {
 
 export type { AttachmentView } from "@/lib/attachments";
 
-/** Filer för ett block, en områdesplanering eller en lektion, med länkar som gäller en timme. */
-export async function getAttachments(parent: AttachmentParent): Promise<AttachmentView[]> {
+/**
+ * Filer för ett block, en områdesplanering eller en lektion. Länkarna gäller en timme, eller
+ * `linkSeconds` sekunder (t.ex. ett år för utskrift, PDF och mejl så att länkarna går att klicka på senare).
+ */
+export async function getAttachments(parent: AttachmentParent, linkSeconds = 60 * 60): Promise<AttachmentView[]> {
   const { supabase } = await requireUser();
   const { data } = await supabase
     .from("attachments")
@@ -159,7 +162,7 @@ export async function getAttachments(parent: AttachmentParent): Promise<Attachme
   if (!rows.length) return [];
   const { data: signed } = await supabase.storage
     .from(ATTACHMENT_BUCKET)
-    .createSignedUrls(rows.map((r) => r.storage_path), 60 * 60);
+    .createSignedUrls(rows.map((r) => r.storage_path), linkSeconds);
   const urls = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
   return rows.map((r) => ({
     id: r.id,
@@ -168,5 +171,6 @@ export async function getAttachments(parent: AttachmentParent): Promise<Attachme
     sizeBytes: r.size_bytes,
     createdAt: r.created_at,
     url: urls.get(r.storage_path) ?? null,
+    section: (r as { section?: string | null }).section ?? null,
   }));
 }
