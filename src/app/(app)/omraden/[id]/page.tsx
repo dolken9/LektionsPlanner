@@ -94,7 +94,7 @@ export default async function AreaPage({ params }: PageProps<"/omraden/[id]">) {
       />
 
       <ParentLink
-        icon={<Layers className="size-4 text-indigo-600 dark:text-indigo-400" />}
+        icon={<Layers className="size-4 text-accent-600 dark:text-accent-400" />}
         label="Del av blocket"
         noneLabel="Fristående – inte kopplad till något block"
         connectLabel="Koppla till block"
@@ -137,8 +137,8 @@ export default async function AreaPage({ params }: PageProps<"/omraden/[id]">) {
                               <Link
                                 href={`/lektioner/${l.id}`}
                                 className={cn(
-                                  "flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 ring-1 ring-slate-200 dark:ring-slate-800 transition hover:ring-indigo-300 dark:hover:ring-indigo-500/50",
-                                  l.lesson_date === today && "bg-indigo-50/60 dark:bg-indigo-500/10",
+                                  "flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 ring-1 ring-slate-200 dark:ring-slate-800 transition hover:ring-accent-300 dark:hover:ring-accent-500/50",
+                                  l.lesson_date === today && "bg-accent-50/60 dark:bg-accent-500/10",
                                 )}
                               >
                                 <span className={`h-8 w-1 shrink-0 rounded-full ${color(l.subject?.color ?? area.subject?.color).bar}`} />

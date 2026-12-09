@@ -62,8 +62,14 @@ export function Attachments({
   files,
   emptyText = "Inga filer ännu.",
   readOnly = false,
+  stageName,
 }: {
   parent?: AttachmentParent;
+  /**
+   * För en planering som inte är sparad än: filerna laddas upp direkt men kopplas till planeringen
+   * först när formuläret sparas. Uppgifterna skickas med formuläret i ett dolt fält med det här namnet.
+   */
+  stageName?: string;
   userId?: string;
   files: AttachmentView[];
   emptyText?: string;
@@ -75,7 +81,8 @@ export function Attachments({
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [open, setOpen] = useState<AttachmentView | null>(null);
-  const canUpload = !readOnly && !!parent && !!userId;
+  const [staged, setStaged] = useState<StagedFile[]>([]);
+  const canUpload = !readOnly && !!userId && (!!parent || !!stageName);
 
   async function upload(list: FileList | File[]) {
     if (!canUpload) return;
@@ -103,15 +110,22 @@ export function Attachments({
       if (upErr) failed.push(file.name);
       else done.push({ path, name: file.name, mimeType: file.type || null, size: file.size });
     }
-    if (done.length) {
+    if (done.length && parent) {
       setUploading("Sparar…");
-      const res = await registerAttachments(parent!, done);
+      const res = await registerAttachments(parent, done);
       if (res.error) setError(res.error);
+    } else if (done.length) {
+      setStaged((cur) => [...cur, ...done]);
     }
     if (failed.length) setError(`Kunde inte ladda upp ${failed.join(", ")}. Försök igen.`);
     setUploading(null);
     if (inputRef.current) inputRef.current.value = "";
-    router.refresh();
+    if (parent) router.refresh();
+  }
+
+  async function unstage(path: string) {
+    setStaged((cur) => cur.filter((f) => f.path !== path));
+    await createClient().storage.from(ATTACHMENT_BUCKET).remove([path]);
   }
 
   function onDrop(e: DragEvent) {
@@ -125,17 +139,21 @@ export function Attachments({
       onDragOver={canUpload ? (e) => { e.preventDefault(); setDragging(true); } : undefined}
       onDragLeave={canUpload ? () => setDragging(false) : undefined}
       onDrop={canUpload ? onDrop : undefined}
-      className={cn("space-y-3 rounded-xl transition", dragging && "bg-indigo-50/70 ring-2 ring-indigo-300 dark:bg-indigo-500/10 dark:ring-indigo-500/50")}
+      className={cn("space-y-3 rounded-xl transition", dragging && "bg-accent-50/70 ring-2 ring-accent-300 dark:bg-accent-500/10 dark:ring-accent-500/50")}
     >
-      {files.length === 0 ? (
+      {files.length + staged.length === 0 ? (
         <p className="text-sm text-slate-400 dark:text-slate-500">{emptyText}</p>
       ) : (
         <ul className="space-y-1.5">
           {files.map((f) => (
             <FileRow key={f.id} file={f} onOpen={() => setOpen(f)} readOnly={readOnly} />
           ))}
+          {staged.map((f) => (
+            <StagedRow key={f.path} file={f} onRemove={() => void unstage(f.path)} />
+          ))}
         </ul>
       )}
+      {stageName && <input type="hidden" name={stageName} value={JSON.stringify(staged)} />}
 
       {error && <Alert>{error}</Alert>}
 
@@ -160,14 +178,42 @@ export function Attachments({
   );
 }
 
+type StagedFile = { path: string; name: string; mimeType: string | null; size: number };
+
+/** En fil som är uppladdad men sparas med planeringen först när formuläret skickas. */
+function StagedRow({ file, onRemove }: { file: StagedFile; onRemove: () => void }) {
+  const view: AttachmentView = { id: file.path, name: file.name, mimeType: file.mimeType, sizeBytes: file.size, createdAt: "", url: null };
+  return (
+    <li className="flex items-center gap-2 rounded-lg px-2 py-1.5 ring-1 ring-slate-200 dark:ring-slate-800">
+      <span className="flex min-w-0 flex-1 items-center gap-3">
+        <span className="grid size-8 shrink-0 place-items-center rounded-md bg-accent-50 text-accent-600 dark:bg-accent-500/15 dark:text-accent-300">
+          <FileTypeIcon file={view} className="size-4" />
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-medium text-slate-800 dark:text-slate-200">{file.name}</span>
+          <span className="block text-xs text-slate-500 dark:text-slate-400">{formatBytes(file.size)} · sparas med lektionen</span>
+        </span>
+      </span>
+      <button
+        type="button"
+        onClick={onRemove}
+        className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
+        title="Ta bort filen"
+      >
+        <Trash2 className="size-4" />
+      </button>
+    </li>
+  );
+}
+
 function FileRow({ file, onOpen, readOnly }: { file: AttachmentView; onOpen: () => void; readOnly: boolean }) {
   const [confirming, setConfirming] = useState(false);
   const [pending, start] = useTransition();
   const router = useRouter();
   return (
-    <li className="group flex items-center gap-2 rounded-lg px-2 py-1.5 ring-1 ring-slate-200 transition hover:ring-indigo-300 dark:ring-slate-800 dark:hover:ring-indigo-500/50">
+    <li className="group flex items-center gap-2 rounded-lg px-2 py-1.5 ring-1 ring-slate-200 transition hover:ring-accent-300 dark:ring-slate-800 dark:hover:ring-accent-500/50">
       <button type="button" onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 text-left" title="Förhandsgranska">
-        <span className="grid size-8 shrink-0 place-items-center rounded-md bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
+        <span className="grid size-8 shrink-0 place-items-center rounded-md bg-accent-50 text-accent-600 dark:bg-accent-500/15 dark:text-accent-300">
           <FileTypeIcon file={file} className="size-4" />
         </span>
         <span className="min-w-0">

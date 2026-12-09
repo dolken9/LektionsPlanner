@@ -22,7 +22,7 @@ export function SettingsForm({ fullName, school, spans }: { fullName: string; sc
         <div className="flex flex-wrap gap-4">
           {GRADE_SPANS.map((s) => (
             <label key={s} className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="grade_spans" value={s} defaultChecked={spans.includes(s)} className="size-4 rounded border-slate-300 dark:border-slate-700 text-indigo-600 dark:text-indigo-400" />
+              <input type="checkbox" name="grade_spans" value={s} defaultChecked={spans.includes(s)} className="size-4 rounded border-slate-300 dark:border-slate-700 text-accent-600 dark:text-accent-400" />
               {GRADE_SPAN_LABELS[s]}
             </label>
           ))}

@@ -137,19 +137,19 @@ function AddExistingDialog({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Sök på rubrik…"
               autoFocus
-              className="block h-10 w-full rounded-lg border-0 bg-white dark:bg-slate-950/40 pl-9 pr-3 text-sm text-slate-900 dark:text-slate-100 shadow-sm ring-1 ring-inset ring-slate-300 dark:ring-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-indigo-500"
+              className="block h-10 w-full rounded-lg border-0 bg-white dark:bg-slate-950/40 pl-9 pr-3 text-sm text-slate-900 dark:text-slate-100 shadow-sm ring-1 ring-inset ring-slate-300 dark:ring-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-accent-500"
             />
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-slate-600 dark:text-slate-400">
             {linkedCount > 0 && (
               <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={includeLinked} onChange={(e) => setIncludeLinked(e.target.checked)} className="size-4 rounded accent-indigo-600" />
+                <input type="checkbox" checked={includeLinked} onChange={(e) => setIncludeLinked(e.target.checked)} className="size-4 rounded accent-accent-600" />
                 Visa även de som redan är kopplade ({linkedCount})
               </label>
             )}
             {parentSubjectId && otherSubjectCount > 0 && (
               <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={allSubjects} onChange={(e) => setAllSubjects(e.target.checked)} className="size-4 rounded accent-indigo-600" />
+                <input type="checkbox" checked={allSubjects} onChange={(e) => setAllSubjects(e.target.checked)} className="size-4 rounded accent-accent-600" />
                 Visa andra ämnen ({otherSubjectCount})
               </label>
             )}
@@ -169,10 +169,10 @@ function AddExistingDialog({
                   <label
                     className={cn(
                       "flex cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/50",
-                      checked && "bg-indigo-50/70 dark:bg-indigo-500/10",
+                      checked && "bg-accent-50/70 dark:bg-accent-500/10",
                     )}
                   >
-                    <input type="checkbox" checked={checked} onChange={() => toggle(c.id)} className="mt-0.5 size-4 shrink-0 rounded accent-indigo-600" />
+                    <input type="checkbox" checked={checked} onChange={() => toggle(c.id)} className="mt-0.5 size-4 shrink-0 rounded accent-accent-600" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">{c.title}</div>
                       <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -264,7 +264,7 @@ export function ParentLink({
         </Select>
         {itemSubjectId && hidden > 0 && (
           <label className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400">
-            <input type="checkbox" checked={allSubjects} onChange={(e) => setAllSubjects(e.target.checked)} className="size-4 rounded accent-indigo-600" />
+            <input type="checkbox" checked={allSubjects} onChange={(e) => setAllSubjects(e.target.checked)} className="size-4 rounded accent-accent-600" />
             Visa andra ämnen ({hidden})
           </label>
         )}
@@ -296,7 +296,7 @@ export function ParentLink({
     <div className={box}>
       {icon}
       <span className="text-slate-500 dark:text-slate-400">{label}</span>
-      <Link href={current.href} className="font-medium hover:text-indigo-700 dark:hover:text-indigo-300">{current.title}</Link>
+      <Link href={current.href} className="font-medium hover:text-accent-700 dark:hover:text-accent-300">{current.title}</Link>
       <div className="ml-auto flex gap-1">
         {options.length > 1 && (
           <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(true)}>Byt</Button>

@@ -94,7 +94,7 @@ export const TIER_STYLES: Record<AchievementTier, { badge: string; ring: string;
     label: "Guld",
   },
   platina: {
-    badge: "bg-gradient-to-br from-indigo-200 to-violet-500 text-white dark:from-indigo-400/80 dark:to-violet-600/80",
+    badge: "bg-gradient-to-br from-accent-200 to-violet-500 text-white dark:from-accent-400/80 dark:to-violet-600/80",
     ring: "ring-violet-300 dark:ring-violet-500/40",
     label: "Platina",
   },

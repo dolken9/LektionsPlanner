@@ -40,5 +40,20 @@ export function ColorDot({ colorKey, className }: { colorKey: string; className?
 /** Visar text med radbrytningar bevarade. */
 export function Prose({ text, empty = "—" }: { text: string | null | undefined; empty?: string }) {
   if (!text) return <p className="text-sm text-slate-400 dark:text-slate-500">{empty}</p>;
-  return <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-300">{text}</p>;
+  return <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700 dark:text-slate-300">{linkify(text)}</p>;
+}
+
+const URL_RE = /(https?:\/\/[^\s<>"]+[^\s<>".,;:!?)\]'])/g;
+
+/** Gör webbadresser i texten klickbara (öppnas i en ny flik). */
+function linkify(text: string) {
+  return text.split(URL_RE).map((part, i) =>
+    i % 2 === 1 ? (
+      <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="font-medium text-accent-600 underline decoration-accent-300 underline-offset-2 hover:text-accent-500 dark:text-accent-300 dark:decoration-accent-500/50">
+        {part}
+      </a>
+    ) : (
+      part
+    ),
+  );
 }

@@ -117,7 +117,7 @@ export function ChatRoom({
               )}
               <div className={cn("flex items-end gap-2", mine ? "justify-end" : "justify-start", showName && "mt-3")}>
                 {isGroup && !mine && (
-                  <span className={cn("grid size-7 shrink-0 place-items-center rounded-full bg-violet-100 text-[11px] font-semibold text-violet-700 dark:bg-violet-500/20 dark:text-violet-300", !showName && "invisible")}>
+                  <span className={cn("grid size-7 shrink-0 place-items-center rounded-full bg-teal-100 text-[11px] font-semibold text-teal-700 dark:bg-teal-500/20 dark:text-teal-300", !showName && "invisible")}>
                     {initials(name)}
                   </span>
                 )}
@@ -126,7 +126,7 @@ export function ChatRoom({
                   <div
                     className={cn(
                       "inline-block whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-left text-sm",
-                      mine ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100",
+                      mine ? "bg-accent-600 text-white" : "bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100",
                       m.pending && "opacity-60",
                       m.failed && "bg-rose-600",
                     )}
@@ -157,12 +157,12 @@ export function ChatRoom({
           maxLength={4000}
           placeholder="Skriv ett meddelande…"
           aria-label="Meddelande"
-          className="block max-h-40 min-h-10 w-full resize-none rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-indigo-500 dark:bg-slate-950/40 dark:text-slate-100 dark:ring-slate-700"
+          className="block max-h-40 min-h-10 w-full resize-none rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-accent-500 dark:bg-slate-950/40 dark:text-slate-100 dark:ring-slate-700"
         />
         <button
           type="submit"
           disabled={!text.trim()}
-          className="grid size-10 shrink-0 place-items-center rounded-lg bg-indigo-600 text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50"
+          className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-600 text-white shadow-sm hover:bg-accent-500 disabled:opacity-50"
           aria-label="Skicka"
         >
           <SendHorizontal className="size-4" />

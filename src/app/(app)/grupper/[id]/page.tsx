@@ -59,7 +59,7 @@ export default async function GroupPage({ params }: PageProps<"/grupper/[id]">) 
             <ul className="divide-y divide-slate-100 dark:divide-slate-800">
               {data.people.map((p) => (
                 <li key={p.user_id} className="flex items-center gap-3 px-5 py-2.5">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-violet-100 text-xs font-semibold text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-teal-100 text-xs font-semibold text-teal-700 dark:bg-teal-500/20 dark:text-teal-300">
                     {initials(p.name)}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -88,7 +88,7 @@ export default async function GroupPage({ params }: PageProps<"/grupper/[id]">) 
                 </form>
               ) : (
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Alla dina vänner är med. <Link href="/vanner" className="text-indigo-600 hover:underline dark:text-indigo-400">Lägg till fler vänner</Link>.
+                  Alla dina vänner är med. <Link href="/vanner" className="text-accent-600 hover:underline dark:text-accent-400">Lägg till fler vänner</Link>.
                 </p>
               )}
             </div>

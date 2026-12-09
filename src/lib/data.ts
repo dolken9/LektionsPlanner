@@ -1,7 +1,7 @@
 import "server-only";
 import { requireUser } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/database.types";
-import type { ScheduleColors } from "@/lib/class-colors";
+import { uniqueClassNames, type ScheduleColors } from "@/lib/class-colors";
 import { ATTACHMENT_BUCKET, PARENT_COLUMN, type AttachmentParent, type AttachmentView } from "@/lib/attachments";
 
 export type Subject = Tables<"subjects">;
@@ -118,6 +118,16 @@ export async function getScheduleSlots(): Promise<ScheduleSlot[]> {
   const { supabase } = await requireUser();
   const { data } = await supabase.from("schedule_slots").select("*").order("weekday").order("start_time");
   return data ?? [];
+}
+
+/**
+ * Klasserna i lärarens schema från Skapa schema, med korta namn som "7A" och "8B".
+ * Samma klass skrivs ibland olika ("9 C" och "9C") och räknas då bara en gång.
+ */
+export async function getScheduleClassNames(): Promise<string[]> {
+  const { supabase } = await requireUser();
+  const { data } = await supabase.from("schedule_slots").select("class_name");
+  return uniqueClassNames((data ?? []).map((s) => s.class_name));
 }
 
 /** Hur lärarens schema färgas (efter ämne eller klass) och de klassfärger läraren har valt. */

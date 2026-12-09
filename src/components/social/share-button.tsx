@@ -47,8 +47,8 @@ export function ShareButton({ type, id, chats, shares }: { type: PlanningType; i
           )}
           {chats.length === 0 ? (
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Du behöver en <Link href="/vanner" className="text-indigo-600 hover:underline dark:text-indigo-400">vän</Link> eller en{" "}
-              <Link href="/grupper" className="text-indigo-600 hover:underline dark:text-indigo-400">grupp</Link> att dela med.
+              Du behöver en <Link href="/vanner" className="text-accent-600 hover:underline dark:text-accent-400">vän</Link> eller en{" "}
+              <Link href="/grupper" className="text-accent-600 hover:underline dark:text-accent-400">grupp</Link> att dela med.
             </p>
           ) : (
             <form action={action} className="space-y-3">
@@ -62,7 +62,7 @@ export function ShareButton({ type, id, chats, shares }: { type: PlanningType; i
                 )}
               </Select>
               <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-                <input type="checkbox" name="can_edit" defaultChecked className="size-4 rounded border-slate-300 text-indigo-600" />
+                <input type="checkbox" name="can_edit" defaultChecked className="size-4 rounded border-slate-300 text-accent-600" />
                 Får redigera (samplanering)
               </label>
               {type !== "lesson" && (

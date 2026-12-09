@@ -3,7 +3,6 @@ import { PlanningShare } from "@/components/social/planning-share";
 import { notFound } from "next/navigation";
 import { CalendarRange, Pencil, Plus, Printer } from "lucide-react";
 import { countLessonsByArea, getAreas, getAttachments, getBlock } from "@/lib/data";
-import { requireUser } from "@/lib/supabase/server";
 import { Attachments } from "@/components/attachments";
 import { deleteBlock, linkAreasToBlock } from "../../actions";
 import { formatRange, termOf } from "@/lib/dates";
@@ -16,12 +15,11 @@ import { AddExisting, UnlinkButton, type LinkCandidate } from "@/components/link
 
 export default async function BlockPage({ params }: PageProps<"/block/[id]">) {
   const { id } = await params;
-  const [block, allAreas, counts, files, { user }] = await Promise.all([
+  const [block, allAreas, counts, files] = await Promise.all([
     getBlock(id),
     getAreas(),
     countLessonsByArea(),
     getAttachments({ kind: "block", id }),
-    requireUser(),
   ]);
   if (!block) notFound();
   const areas = allAreas.filter((a) => a.block_id === block.id);
@@ -83,12 +81,15 @@ export default async function BlockPage({ params }: PageProps<"/block/[id]">) {
         </Card>
       )}
 
-      <Card className="mb-6">
-        <CardHeader title="Filer" />
-        <div className="p-5">
-          <Attachments parent={{ kind: "block", id: block.id }} userId={user.id} files={files} emptyText="Inga filer ännu. Lägg till t.ex. en terminsplanering eller lokal pedagogisk planering." />
-        </div>
-      </Card>
+      {/* Block har inte egna filer längre. Filer som laddats upp tidigare visas så att de kan tas bort. */}
+      {files.length > 0 && (
+        <Card className="mb-6">
+          <CardHeader title="Tidigare uppladdade filer" description="Lägg nya filer i områdesplaneringarna eller lektionerna i stället." />
+          <div className="p-5">
+            <Attachments files={files} />
+          </div>
+        </Card>
+      )}
 
       {areas.length > 0 && (
         <Card className="mb-6 p-5">

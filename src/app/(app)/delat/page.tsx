@@ -33,7 +33,7 @@ export default async function SharedWithMePage() {
               return (
                 <li key={s.share_id}>
                   <Link href={sharedHref(type, s.item_id)} className="flex items-center gap-3 px-5 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-50 text-accent-600 dark:bg-accent-500/15 dark:text-accent-400">
                       <Icon className="size-4" />
                     </span>
                     <div className="min-w-0 flex-1">

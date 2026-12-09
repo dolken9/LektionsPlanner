@@ -33,7 +33,7 @@ export default async function SyllabusPage({ params, searchParams }: PageProps<"
               <Link
                 key={t.label}
                 href={t.key ? `/kursplaner/${code}?stadium=${t.key}` : `/kursplaner/${code}`}
-                className={cn("rounded-md px-3 py-1.5 text-sm font-medium", span === t.key ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800")}
+                className={cn("rounded-md px-3 py-1.5 text-sm font-medium", span === t.key ? "bg-accent-600 text-white" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800")}
               >
                 {t.label}
               </Link>
@@ -58,7 +58,7 @@ export default async function SyllabusPage({ params, searchParams }: PageProps<"
                         <ul className="space-y-1.5">
                           {s.items.map((i) => (
                             <li key={i} className="flex gap-2 text-sm text-slate-700 dark:text-slate-300">
-                              <span className="mt-2 size-1.5 shrink-0 rounded-full bg-indigo-400" />
+                              <span className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-400" />
                               {i}
                             </li>
                           ))}
@@ -77,7 +77,7 @@ export default async function SyllabusPage({ params, searchParams }: PageProps<"
                     {y.grades.map((g) => (
                       <details key={g.grade} className="group px-5 py-3" open={g.grade === "E" || g.grade === "G"}>
                         <summary className="cursor-pointer list-none text-sm font-semibold text-slate-800 dark:text-slate-200">
-                          <span className="mr-2 inline-grid size-6 place-items-center rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">{g.grade === "G" ? "✓" : g.grade}</span>
+                          <span className="mr-2 inline-grid size-6 place-items-center rounded-md bg-accent-50 dark:bg-accent-500/15 text-accent-700 dark:text-accent-300">{g.grade === "G" ? "✓" : g.grade}</span>
                           {g.title}
                         </summary>
                         <div className="prose-sv mt-3 text-sm text-slate-700 dark:text-slate-300" dangerouslySetInnerHTML={{ __html: g.paragraphs.map((p) => `<p>${p}</p>`).join("") }} />
@@ -92,7 +92,7 @@ export default async function SyllabusPage({ params, searchParams }: PageProps<"
               <CardHeader title="Ämnets syfte" />
               <div className="prose-sv max-h-[70vh] overflow-y-auto p-5 text-sm text-slate-700 dark:text-slate-300" dangerouslySetInnerHTML={{ __html: syllabus.purposeHtml }} />
               <div className="border-t border-slate-100 dark:border-slate-800 px-5 py-3 text-xs text-slate-500 dark:text-slate-400">
-                <a href="https://www.skolverket.se/undervisning/grundskolan/kursplaner-och-amnen-i-grundskolan" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
+                <a href="https://www.skolverket.se/undervisning/grundskolan/kursplaner-och-amnen-i-grundskolan" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-accent-600 dark:hover:text-accent-400">
                   Läs mer på skolverket.se <ExternalLink className="size-3" />
                 </a>
               </div>

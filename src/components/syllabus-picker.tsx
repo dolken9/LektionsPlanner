@@ -111,7 +111,7 @@ export function SyllabusPicker({
       {hidden}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 px-4 py-3">
         <div className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-          <LibraryBig className="size-4 text-indigo-600 dark:text-indigo-400" />
+          <LibraryBig className="size-4 text-accent-600 dark:text-accent-400" />
           {data ? `Kursplan i ${data.name.toLowerCase()}` : "Kursplan"}
           {span && <span className="text-slate-400 dark:text-slate-500">· {span.replace("-", "–")}</span>}
         </div>
@@ -123,7 +123,7 @@ export function SyllabusPicker({
               onClick={() => setTab(t.id)}
               className={cn(
                 "rounded-md px-2.5 py-1 text-xs font-medium transition",
-                tab === t.id ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800",
+                tab === t.id ? "bg-accent-600 text-white" : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800",
               )}
             >
               {t.label}
@@ -161,13 +161,13 @@ export function SyllabusPicker({
                                 onClick={() => toggleContent(s.heading, item)}
                                 className={cn(
                                   "flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition",
-                                  on ? "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-900 dark:text-indigo-200 ring-1 ring-indigo-200 dark:ring-indigo-500/30" : "hover:bg-slate-50 dark:hover:bg-slate-800/40",
+                                  on ? "bg-accent-50 dark:bg-accent-500/15 text-accent-900 dark:text-accent-200 ring-1 ring-accent-200 dark:ring-accent-500/30" : "hover:bg-slate-50 dark:hover:bg-slate-800/40",
                                 )}
                               >
                                 <span
                                   className={cn(
                                     "mt-0.5 grid size-4 shrink-0 place-items-center rounded border",
-                                    on ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900",
+                                    on ? "border-accent-600 bg-accent-600 text-white" : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900",
                                   )}
                                 >
                                   {on && <Check className="size-3" />}
@@ -216,13 +216,13 @@ export function SyllabusPicker({
                           className={cn(
                             "grid w-full gap-3 rounded-lg p-3 text-left ring-1 transition",
                             levels.length > 1 ? "md:grid-cols-3" : "",
-                            on ? "bg-indigo-50 dark:bg-indigo-500/15 ring-indigo-300 dark:ring-indigo-500/50" : "ring-slate-200 dark:ring-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40",
+                            on ? "bg-accent-50 dark:bg-accent-500/15 ring-accent-300 dark:ring-accent-500/50" : "ring-slate-200 dark:ring-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40",
                           )}
                         >
                           {levels.map((g) => (
                             <div key={g.grade}>
                               {g.grade !== "G" && (
-                                <div className={cn("mb-1 text-xs font-semibold", on ? "text-indigo-700 dark:text-indigo-300" : "text-slate-500 dark:text-slate-400")}>
+                                <div className={cn("mb-1 text-xs font-semibold", on ? "text-accent-700 dark:text-accent-300" : "text-slate-500 dark:text-slate-400")}>
                                   {g.grade}
                                 </div>
                               )}
@@ -251,7 +251,7 @@ export function SyllabusPicker({
           <span className="flex items-center gap-1.5">
             <BookOpenCheck className="size-3.5" /> Källa: Skolverket
           </span>
-          <a href={`/kursplaner/${data.code}${span ? `?stadium=${span}` : ""}`} target="_blank" className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400">
+          <a href={`/kursplaner/${data.code}${span ? `?stadium=${span}` : ""}`} target="_blank" className="inline-flex items-center gap-1 hover:text-accent-600 dark:hover:text-accent-400">
             Öppna hela kursplanen <ExternalLink className="size-3" />
           </a>
         </div>

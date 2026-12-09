@@ -20,12 +20,13 @@ export default async function PrintBlockPage({ params }: PageProps<"/utskrift/bl
 
   return (
     <PrintShell
+      title="Blockplanering"
       backHref={`/block/${block.id}`}
       options={[
         { key: "detaljer", label: "Områdenas mål och bedömning" },
         { key: "lektioner", label: "Lektioner", on: false },
         { key: "kursplan", label: "Kursplanekoppling", on: false },
-        { key: "filer", label: "Fillista" },
+        ...(files.length ? [{ key: "filer", label: "Fillista", on: false }] : []),
       ]}
     >
       <PrintHeader

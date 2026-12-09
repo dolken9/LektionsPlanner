@@ -36,6 +36,20 @@ export function classKey(name: string) {
   return name.toLowerCase().replace(/\s+/g, "").slice(0, 60);
 }
 
+/** Tar bort tomma och dubbletter ("9 C" = "9C") och sorterar 7A, 7B, 8A … */
+export function uniqueClassNames(names: (string | null | undefined)[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of names) {
+    const name = (raw ?? "").trim();
+    const key = classKey(name);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(name);
+  }
+  return out.sort((a, b) => a.localeCompare(b, "sv", { numeric: true }));
+}
+
 /** Färgen en klass får om läraren inte har valt någon: samma namn ger alltid samma färg. */
 export function defaultClassColor(name: string): ClassColorKey {
   const key = classKey(name);

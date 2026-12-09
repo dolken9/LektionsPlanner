@@ -56,13 +56,13 @@ export function OnboardingForm({
                 key={s}
                 className={cn(
                   "relative cursor-pointer rounded-xl p-4 ring-1 transition",
-                  on ? "bg-indigo-50 dark:bg-indigo-500/15 ring-2 ring-indigo-500" : "ring-slate-200 dark:ring-slate-800 hover:ring-slate-300 dark:hover:ring-slate-700",
+                  on ? "bg-accent-50 dark:bg-accent-500/15 ring-2 ring-accent-500" : "ring-slate-200 dark:ring-slate-800 hover:ring-slate-300 dark:hover:ring-slate-700",
                 )}
               >
                 <input type="checkbox" name="grade_spans" value={s} checked={on} onChange={() => toggleSpan(s)} className="sr-only" />
                 <div className="text-lg font-semibold">{s.replace("-", "–")}</div>
                 <div className="text-sm text-slate-500 dark:text-slate-400">{GRADE_SPAN_LABELS[s].split(" (")[0]}</div>
-                {on && <Check className="absolute top-3 right-3 size-4 text-indigo-600 dark:text-indigo-400" />}
+                {on && <Check className="absolute top-3 right-3 size-4 text-accent-600 dark:text-accent-400" />}
               </label>
             );
           })}
@@ -86,7 +86,7 @@ export function OnboardingForm({
                       key={key}
                       className={cn(
                         "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ring-1 transition select-none",
-                        on ? "bg-indigo-600 text-white ring-indigo-600" : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 ring-slate-200 dark:ring-slate-800 hover:ring-slate-300 dark:hover:ring-slate-700",
+                        on ? "bg-accent-600 text-white ring-accent-600" : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 ring-slate-200 dark:ring-slate-800 hover:ring-slate-300 dark:hover:ring-slate-700",
                       )}
                     >
                       <input type="checkbox" name="subjects" value={key} checked={on} onChange={() => toggleSubject(key)} className="sr-only" />

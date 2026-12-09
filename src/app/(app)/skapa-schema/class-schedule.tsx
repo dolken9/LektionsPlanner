@@ -53,7 +53,7 @@ function SavedRow({ lesson, compact }: { lesson: ClassLesson; compact?: boolean 
 
 function AddButton() {
   return (
-    <button type="submit" className="flex items-center gap-1 font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
+    <button type="submit" className="flex items-center gap-1 font-medium text-accent-600 dark:text-accent-400 hover:underline">
       <Plus className="size-3" /> Lägg till
     </button>
   );
@@ -171,7 +171,7 @@ export function ClassSchedule({ lessons, className }: { lessons: ClassLesson[]; 
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filtrera, t.ex. matte, MA eller en lärarkod"
-            className="block h-10 w-full rounded-lg border-0 bg-white dark:bg-slate-950/40 pl-9 pr-9 text-sm text-slate-900 dark:text-slate-100 shadow-sm ring-1 ring-inset ring-slate-300 dark:ring-slate-700 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-inset focus:ring-indigo-500"
+            className="block h-10 w-full rounded-lg border-0 bg-white dark:bg-slate-950/40 pl-9 pr-9 text-sm text-slate-900 dark:text-slate-100 shadow-sm ring-1 ring-inset ring-slate-300 dark:ring-slate-700 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-inset focus:ring-accent-500"
           />
           {query && (
             <button type="button" onClick={() => setQuery("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Rensa filter">
